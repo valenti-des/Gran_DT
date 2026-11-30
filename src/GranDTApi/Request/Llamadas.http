@@ -88,8 +88,7 @@ Content-Type: {{contentType}}
   "apellido": "Gomez",
   "email": "martin.gomez@example.com",
   "fechaNac": "2000-01-15",
-  "contrasena": "PasswordSegura123!",
-  "es_admin": false
+  "contrasena": "PasswordSegura123!"
 }
 
 ### [Caso de error - 400 Bad Request] Usuario con datos inválidos

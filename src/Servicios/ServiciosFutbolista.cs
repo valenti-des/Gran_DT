@@ -24,16 +24,10 @@ public class ServiciosFutbolista
     public Futbolista Agregar(Futbolista futbolista)
     {
         ArgumentNullException.ThrowIfNull(futbolista);
-
-        if (futbolista.fechaNac == default || futbolista.fechaNac > DateOnly.FromDateTime(DateTime.Today))
-        {
-            throw new ArgumentException("La fecha de nacimiento del futbolista es inválida.", nameof(futbolista));
-        }
-
-        if (futbolista.cotizacion < 0)
-        {
-            throw new ArgumentException("La cotización del futbolista no puede ser negativa.", nameof(futbolista));
-        }
+        ValidarSi(futbolista.fechaNac == default || futbolista.fechaNac > DateOnly.FromDateTime(DateTime.Today), () => new ArgumentException("La fecha de nacimiento del futbolista es inválida.", nameof(futbolista)), "La fecha de nacimiento del futbolista es inválida.");
+        ValidarSi(futbolista.fechaNac == default || futbolista.fechaNac > DateOnly.FromDateTime(DateTime.Today), () => new ArgumentException("La fecha de nacimiento del futbolista es inválida.", nameof(futbolista)), "La fecha de nacimiento del futbolista es inválida.");
+        ValidarSi(futbolista.cotizacion < 0, () => new ArgumentOutOfRangeException("La cotizacion del futbolista no puede ser negativa."),nameof(futbolista));
+        
 
 
 
@@ -45,5 +39,13 @@ public class ServiciosFutbolista
     public bool Eliminar(ushort id)
     {
         return _repository.Eliminar(id);
+    }
+
+    private static void ValidarSi(bool condicion, Func<Exception> crearExcepcion, string mensaje)
+    {
+        if (condicion)
+        {
+            throw crearExcepcion();
+        }
     }
 }
