@@ -24,15 +24,31 @@ Content-Type: application/json
 
 ###
 
-POST {{GranDTApi_HostAddress}}/api/plantilla/1/futbolistas
+// 1. Agregar un futbolista a una plantilla.
+// La plantilla y el futbolista deben existir; futbolistaTitular indica si es titular.
+POST {{GranDTApi_HostAddress}}/api/Plantilla/futbolistas
 Content-Type: application/json
 
 {
+	"idPlantilla": 1,
 	"idFutbolista": 1,
 	"futbolistaTitular": true
 }
 
 ###
 
+// 2. Obtener todos los futbolistas asociados a la plantilla indicada.
+GET {{GranDTApi_HostAddress}}/api/Plantilla/1/futbolistas
+Accept: application/json
+
+###
+
+// 3. Obtener una asociación concreta: plantilla 1 y futbolista 1.
 GET {{GranDTApi_HostAddress}}/api/plantilla/1/futbolistas/1
 Accept: application/json
+
+###
+
+// 4. Quitar el futbolista 1 de la plantilla 1.
+// Este controlador no tiene PUT para editar la asociación; permite crear, consultar y eliminar.
+DELETE {{GranDTApi_HostAddress}}/api/Plantilla/1/futbolistas/1
