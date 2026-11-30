@@ -26,12 +26,22 @@ public class UsuarioController : ControllerBase
                 apellido = usuario.apellido,
                 fechaNac = usuario.fechaNac,
                 contrasena = usuario.contrasena,
-                es_admin = usuario.es_admin,
                 email = usuario.email
             };
 
             var creado = _serviciosUsuario.Agregar(nuevoUsuario);
-            return CreatedAtAction(nameof(ObtenerPorId), new { id = creado.idUsuario }, creado);
+
+            var usuarioSalida = new UsuarioSalida
+            {
+                idUsuario = creado.idUsuario,
+                nombre = creado.nombre,
+                apellido = creado.apellido,
+                fechaNac = creado.fechaNac,
+                email = creado.email
+            };
+
+
+            return CreatedAtAction(nameof(ObtenerPorId), new { id = creado.idUsuario }, usuarioSalida);
         }
         catch (ArgumentException ex)
         {
