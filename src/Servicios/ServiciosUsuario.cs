@@ -60,8 +60,6 @@ public class ServiciosUsuario
         ValidarSi(usuario.contrasena.Length < 8,
             () => new ArgumentException("La contraseña debe tener al menos 8 caracteres.", nameof(usuario)));
 
-        ValidarSi(_repository.ObtenerPorEmail(usuario.email) is not null,
-            () => new InvalidOperationException("Ya existe un usuario registrado con ese email."));
 
         usuario.contrasena = _estrategiaCodificacion.codificar(usuario.contrasena);
 
