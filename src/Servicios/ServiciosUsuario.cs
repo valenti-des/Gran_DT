@@ -22,27 +22,25 @@ public class ServiciosUsuario
         return _repository.ObtenerTodos();
     }
 
-    public Usuario? obtenerPorEmail(string email)
-    {
-        if (string.IsNullOrWhiteSpace(email))
-        {
-            throw new ArgumentException("El email es obligatorio.", nameof(email));
-        }
-
-        return _repository.ObtenerPorEmail(email);
-    }
-
     public Usuario? ObtenerPorId(ushort idUsuario)
     {
         return _repository.ObtenerPorId(idUsuario);
     }
 
-     public List<Plantilla> ObtenerPlantillasPorIdUsuario(ushort idUsuario)
+    public List<Plantilla> ObtenerPlantillasPorIdUsuario(ushort idUsuario)
     {
+        if (idUsuario == 0)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(idUsuario),
+                "El usuario no tiene plantilla afiliadas.");
+        }
+
         if (_repository.ObtenerPorId(idUsuario) is null)
         {
-            throw new ArgumentOutOfRangeException(nameof(idUsuario), "El usuario no existe.");
+            throw new KeyNotFoundException("El usuario no existe.");
         }
+
         return _repository.ObtenerPlantillasPorIdUsuario(idUsuario);
     }
 
@@ -69,9 +67,6 @@ public class ServiciosUsuario
 
         ValidarSi(usuario.contrasena.Length < 8,
             () => new ArgumentException("La contraseña debe tener al menos 8 caracteres.", nameof(usuario)));
-
-        ValidarSi(_repository.ObtenerPorEmail(usuario.email) is not null,
-            () => new InvalidOperationException("Ya existe un usuario registrado con ese email."));
 
         usuario.contrasena = _estrategiaCodificacion.codificar(usuario.contrasena);
 

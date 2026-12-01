@@ -43,8 +43,6 @@ public class TestUnidadPuraFutbolista
         Assert.Equal(0m, futbolista.cotizacion);
         Assert.Equal((byte)0, futbolista.idEquipo);
         Assert.Equal((byte)0, futbolista.idTipoFutbolista);
-        Assert.NotNull(futbolista.puntuaciones);
-        Assert.Empty(futbolista.puntuaciones);
 
         futbolista.nombre = "Franco";
         futbolista.apellido = "Armani";

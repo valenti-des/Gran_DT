@@ -30,6 +30,8 @@ public class TestUnidadPuraPlantillaFutbolista
             .OrderBy(nombre => nombre)
             .ToArray();
 
-        Assert.Equal(new[] { "futbolistaTitular", "idFutbolista", "idPlantilla" }, propiedades);
+        Assert.Equal(
+            new[] { "futbolistaTitular", "idFutbolista", "idPlantilla", "nombreFutbolista" },
+            propiedades);
     }
 }

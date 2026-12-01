@@ -45,11 +45,11 @@ public class ServiciosPlantillaFutbolista
         ValidarIds(idPlantilla, idFutbolista);
 
         var plantilla = _plantillaRepository.ObtenerPorId(idPlantilla);
-        ValidarSi(plantilla is null,
+        ValidarSi(plantilla == null,
             () => new KeyNotFoundException("La plantilla no existe."));
 
         var futbolista = _futbolistaRepository.ObtenerPorId(idFutbolista);
-        ValidarSi(futbolista is null,
+        ValidarSi(futbolista == null,
             () => new KeyNotFoundException("El futbolista no existe."));
 
         ValidarSi(_repository.ObtenerPorId(idPlantilla, idFutbolista) is not null,
@@ -70,24 +70,6 @@ public class ServiciosPlantillaFutbolista
         };
 
         return _repository.Agregar(asociacion);
-    }
-
-    public PlantillaFutbolista Actualizar(
-        uint idPlantilla,
-        ushort idFutbolista,
-        bool futbolistaTitular)
-    {
-        ValidarIds(idPlantilla, idFutbolista);
-
-        ValidarSi(_plantillaRepository.ObtenerPorId(idPlantilla) is null,
-            () => new KeyNotFoundException("La plantilla no existe."));
-
-        var asociacion = _repository.ObtenerPorId(idPlantilla, idFutbolista);
-        ValidarSi(asociacion is null,
-            () => new KeyNotFoundException("El futbolista no pertenece a esta plantilla."));
-
-        asociacion!.futbolistaTitular = futbolistaTitular;
-        return _repository.Actualizar(asociacion);
     }
 
     public bool Eliminar(uint idPlantilla, ushort idFutbolista)

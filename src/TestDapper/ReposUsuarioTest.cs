@@ -58,7 +58,7 @@ public class ReposUsuarioTest : IDisposable
         Assert.NotEqual((ushort)0, agregado.idUsuario);
         Assert.Equal(email, agregado.email);
 
-        var encontrado = _repo.ObtenerPorEmail(email);
+        var encontrado = _repo.ObtenerPorId(agregado.idUsuario);
         Assert.NotNull(encontrado);
         Assert.Equal(agregado.idUsuario, encontrado!.idUsuario);
     }
@@ -81,6 +81,6 @@ public class ReposUsuarioTest : IDisposable
         _idUsuarioCreado = agregado.idUsuario;
 
         Assert.True(_repo.Eliminar(agregado.idUsuario));
-        Assert.Null(_repo.ObtenerPorEmail(email));
+        Assert.Null(_repo.ObtenerPorId(agregado.idUsuario));
     }
 }

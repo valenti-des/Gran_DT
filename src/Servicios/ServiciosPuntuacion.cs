@@ -34,13 +34,10 @@ public class ServiciosPuntuacion
         {
             throw new KeyNotFoundException("El futbolista no existe.");
         }
-
-        // puntuacion no existe
-        // nroFecha no existe
-        ValidarSi(puntuacion.puntuacion.IsNullOrWhiteSpace(),
+        ValidarSi(puntuacion.puntuacion is null,
             () => new ArgumentException("La puntuación es obligatoria.", nameof(puntuacion)));
 
-        ValidarSi(puntuacion.puntuacion is null or < 1m or > 10m,
+        ValidarSi(puntuacion.puntuacion is < 1m or > 10m,
             () => new ArgumentException("La puntuación debe estar entre 1 y 10.", nameof(puntuacion)));
 
         if (puntuacion.nroFecha is null or < 1 or > 50)

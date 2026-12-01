@@ -85,13 +85,21 @@ public class UsuarioController : ControllerBase
         }
     }
 
-    [HttpGet("{id}/plantillas")]
+    [HttpGet("{idUsuario}/plantillas")]
     public ActionResult<List<Plantilla>> ObtenerPlantillasPorIdUsuario(ushort idUsuario)
     {
         try
         {
             var plantillas = _serviciosUsuario.ObtenerPlantillasPorIdUsuario(idUsuario);
             return Ok(plantillas);
+        }
+        catch (ArgumentOutOfRangeException ex)
+        {
+            return BadRequest(new { error = ex.Message });
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(new { error = ex.Message });
         }
         catch (Exception ex)
         {
