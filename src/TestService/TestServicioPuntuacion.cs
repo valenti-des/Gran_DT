@@ -8,11 +8,18 @@ namespace GranDTApi.Tests.Services;
 public class ServiciosPuntuacionTests
 {
     private readonly Mock<IRepoPuntuacion> _repoPuntuacionMock = new();
+    private readonly Mock<IRepoFutbolista> _repoFutbolistaMock = new();
     private readonly ServiciosPuntuacion _serviciosPuntuacion;
 
     public ServiciosPuntuacionTests()
     {
-        _serviciosPuntuacion = new ServiciosPuntuacion(_repoPuntuacionMock.Object);
+        _repoPuntuacionMock.Setup(repo => repo.ObtenerTodos()).Returns([]);
+        _repoFutbolistaMock
+            .Setup(repo => repo.ObtenerPorId(It.IsAny<ushort>()))
+            .Returns(new Futbolista());
+        _serviciosPuntuacion = new ServiciosPuntuacion(
+            _repoPuntuacionMock.Object,
+            _repoFutbolistaMock.Object);
     }
 
     [Fact]
@@ -28,9 +35,42 @@ public class ServiciosPuntuacionTests
     }
 
     [Fact]
+    public void Agregar_FutbolistaInexistente_LanzaKeyNotFoundException()
+    {
+        _repoFutbolistaMock.Setup(repo => repo.ObtenerPorId(1)).Returns((Futbolista?)null);
+        var puntuacion = new Puntuacion { idFutbolista = 1, puntuacion = 8m, nroFecha = 1 };
+
+        var excepcion = Assert.Throws<KeyNotFoundException>(() => _serviciosPuntuacion.Agregar(puntuacion));
+
+        Assert.Equal("El futbolista no existe.", excepcion.Message);
+        _repoPuntuacionMock.Verify(repo => repo.Agregar(It.IsAny<Puntuacion>()), Times.Never);
+    }
+
+    [Fact]
+    public void Agregar_IdFutbolistaCero_LanzaArgumentOutOfRangeException()
+    {
+        var puntuacion = new Puntuacion { idFutbolista = 0, puntuacion = 8m, nroFecha = 1 };
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => _serviciosPuntuacion.Agregar(puntuacion));
+        _repoFutbolistaMock.Verify(repo => repo.ObtenerPorId(It.IsAny<ushort>()), Times.Never);
+    }
+
+    [Fact]
+    public void Agregar_Fecha50_EsValida()
+    {
+        var puntuacion = new Puntuacion { idFutbolista = 1, puntuacion = 8m, nroFecha = 50 };
+        _repoPuntuacionMock.Setup(repo => repo.Agregar(puntuacion)).Returns(puntuacion);
+
+        var resultado = _serviciosPuntuacion.Agregar(puntuacion);
+
+        Assert.Same(puntuacion, resultado);
+        _repoPuntuacionMock.Verify(repo => repo.Agregar(puntuacion), Times.Once);
+    }
+
+    [Fact]
     public void Agregar_PuntuacionFueraDeRango_LanzaArgumentExceptionSinLlamarAlRepositorio()
     {
-        var puntuacion = new Puntuacion { puntuacion = 10.1m, nroFecha = 1 };
+        var puntuacion = new Puntuacion { idFutbolista = 1, puntuacion = 10.1m, nroFecha = 1 };
 
         var excepcion = Assert.Throws<ArgumentException>(() => _serviciosPuntuacion.Agregar(puntuacion));
 
@@ -39,9 +79,22 @@ public class ServiciosPuntuacionTests
     }
 
     [Fact]
+    public void Agregar_PuntuacionDuplicada_LanzaInvalidOperationException()
+    {
+        var puntuacion = new Puntuacion { idFutbolista = 4, puntuacion = 8m, nroFecha = 2 };
+        _repoPuntuacionMock.Setup(repo => repo.ObtenerTodos()).Returns(
+            [new Puntuacion { idFutbolista = 4, nroFecha = 2, puntuacion = 7m }]);
+
+        var excepcion = Assert.Throws<InvalidOperationException>(() => _serviciosPuntuacion.Agregar(puntuacion));
+
+        Assert.Equal("El futbolista ya tiene una puntuación registrada para esa fecha.", excepcion.Message);
+        _repoPuntuacionMock.Verify(repo => repo.Agregar(It.IsAny<Puntuacion>()), Times.Never);
+    }
+
+    [Fact]
     public void Agregar_NumeroDeFechaFueraDeRango_LanzaArgumentExceptionSinLlamarAlRepositorio()
     {
-        var puntuacion = new Puntuacion { puntuacion = 8m, nroFecha = 51 };
+        var puntuacion = new Puntuacion { idFutbolista = 1, puntuacion = 8m, nroFecha = 51 };
 
         var excepcion = Assert.Throws<ArgumentException>(() => _serviciosPuntuacion.Agregar(puntuacion));
 

@@ -10,19 +10,21 @@ public class PuntuacionController : ControllerBase
 {
     private readonly ServiciosPuntuacion _serviciosPuntuacion;
 
-    public PuntuacionController(ServiciosPuntuacion serviciosPuntuacion)
+public PuntuacionController(ServiciosPuntuacion serviciosPuntuacion)
     {
         _serviciosPuntuacion = serviciosPuntuacion;
     }
 
-    [HttpPost]
-    public ActionResult<Puntuacion> Agregar([FromBody] PuntuacionCreacion puntuacion)
+    [HttpPost("~/api/futbolistas/{idFutbolista}/puntuaciones")]
+    public ActionResult<puntuacionSalida> Agregar(
+        ushort idFutbolista,
+        [FromBody] PuntuacionCreacion puntuacion)
     {
         try
         {
             var nuevaPuntuacion = new Puntuacion
             {
-                idFutbolista = puntuacion.idFutbolista,
+                idFutbolista = idFutbolista,
                 puntuacion = puntuacion.puntuacion,
                 nroFecha = puntuacion.nroFecha
             };
@@ -31,11 +33,19 @@ public class PuntuacionController : ControllerBase
             return CreatedAtAction(
                 nameof(ObtenerPorId),
                 new { idPuntuacion = creado.idPuntuacion },
-                creado);
+                ConvertirASalida(creado));
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(new { error = ex.Message });
         }
         catch (ArgumentException ex)
         {
             return BadRequest(new { error = ex.Message });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return Conflict(new { error = ex.Message });
         }
         catch (Exception ex)
         {
@@ -44,11 +54,11 @@ public class PuntuacionController : ControllerBase
     }
 
     [HttpGet]
-    public ActionResult<IEnumerable<Puntuacion>> ObtenerTodos()
+    public ActionResult<IEnumerable<puntuacionSalida>> ObtenerTodos()
     {
         try
         {
-            return Ok(_serviciosPuntuacion.ObtenerTodos());
+            return Ok(_serviciosPuntuacion.ObtenerTodos().Select(ConvertirASalida));
         }
         catch (Exception ex)
         {
@@ -58,7 +68,7 @@ public class PuntuacionController : ControllerBase
 
     [HttpGet("{idPuntuacion}")]
     //[HttpGet]
-    public ActionResult<Puntuacion> ObtenerPorId(uint idPuntuacion)
+    public ActionResult<puntuacionSalida> ObtenerPorId(uint idPuntuacion)
     {
         try
         {
@@ -68,13 +78,21 @@ public class PuntuacionController : ControllerBase
                 return NotFound(new { error = "La puntuación no existe." });
             }
 
-            return Ok(puntuacion);
+            return Ok(ConvertirASalida(puntuacion));
         }
         catch (Exception ex)
         {
             return StatusCode(500, new { error = ex.Message });
         }
     }
+
+    private static puntuacionSalida ConvertirASalida(Puntuacion puntuacion) =>
+        new()
+        {
+            idFutbolista = puntuacion.idFutbolista,
+            puntuacion = puntuacion.puntuacion,
+            nroFecha = puntuacion.nroFecha
+        };
 
     [HttpDelete("{idPuntuacion}")]
     public ActionResult Eliminar(uint idPuntuacion)

@@ -32,6 +32,7 @@ public class RepoPuntuacion : RepoDapper, IRepoPuntuacion
         parametros.Add("unnroFecha", puntuacion.nroFecha);
 
         Conexion.Execute("AltaPuntuacion", parametros, commandType: CommandType.StoredProcedure);
+
         puntuacion.idPuntuacion = parametros.Get<uint>("unidPuntuacion");
 
         return puntuacion;

@@ -63,7 +63,7 @@ CREATE TABLE Puntuacion (
     idPuntuacion INT UNSIGNED AUTO_INCREMENT,
     idFutbolista SMALLINT UNSIGNED NOT NULL,
     puntuacion DECIMAL(3,1) NULL CHECK (puntuacion >= 1.0 AND puntuacion <= 10.0),
-    nroFecha TINYINT UNSIGNED NULL CHECK (nroFecha < 50),
+    nroFecha TINYINT UNSIGNED NULL CHECK (nroFecha BETWEEN 1 AND 50),
     CONSTRAINT pk_Puntuacion PRIMARY KEY (idPuntuacion),
     CONSTRAINT fk_Puntuacion_Futbolista FOREIGN KEY (idFutbolista) 
         REFERENCES Futbolista (idFutbolista) ON DELETE CASCADE ON UPDATE CASCADE,

@@ -82,10 +82,10 @@ BEGIN
 
     END IF;
 
-    IF NEW.nroFecha IS NOT NULL AND NEW.nroFecha >= 50 THEN
+    IF NEW.nroFecha IS NOT NULL AND (NEW.nroFecha < 1 OR NEW.nroFecha > 50) THEN
 
         SIGNAL SQLSTATE '45000'
-        SET MESSAGE_TEXT = 'Error: El numero de fecha debe ser menor a 50.';
+        SET MESSAGE_TEXT = 'Error: El numero de fecha debe estar entre 1 y 50.';
 
     END IF;
 
