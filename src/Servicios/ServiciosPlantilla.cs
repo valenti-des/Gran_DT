@@ -25,13 +25,16 @@ public class ServiciosPlantilla
 
     public decimal? ObtenerPuntajeFecha(uint idPlantilla, byte nroFecha)
     {
-        if (idPlantilla == 0)
-            throw new ArgumentOutOfRangeException(nameof(idPlantilla), "El id de la plantilla debe ser mayor que cero.");
+        ValidarSi(idPlantilla == 0,
+            () => new ArgumentOutOfRangeException(nameof(idPlantilla), "El id de la plantilla debe ser mayor que cero."));
 
-        if (nroFecha is < 1 or > 50)
-            throw new ArgumentOutOfRangeException(nameof(nroFecha), "El número de fecha debe estar entre 1 y 50.");
+        ValidarSi(nroFecha is < 1 or > 49,
+            () => new ArgumentOutOfRangeException(nameof(nroFecha), "La fecha debe estar entre 1 y 49."));
 
-        return _repository.ObtenerPuntajeFecha(idPlantilla, nroFecha);
+        ValidarSi(_repository.ObtenerPorId(idPlantilla) is null,
+            () => new KeyNotFoundException("La plantilla no existe."));
+
+        return _repository.ObtenerPuntajeFecha(idPlantilla, nroFecha) ?? 0m;
     }
 
     public Plantilla? ObtenerTodoDelUsuario(ushort idUsuario)
@@ -43,15 +46,21 @@ public class ServiciosPlantilla
     {
         ArgumentNullException.ThrowIfNull(plantilla);
 
-        ValidarSi(
-            string.IsNullOrWhiteSpace(plantilla.nombreP),
-            () => new ArgumentException("La plantilla debe tener un nombre.", nameof(plantilla)));
-        ValidarSi(
-            plantilla.presupuesto < 0m,
-            () => new ArgumentException("El presupuesto no puede ser negativo.", nameof(plantilla)));
-        ValidarSi(
-            plantilla.cantFutbolista > 20,
-            () => new ArgumentException("La cantidad máxima de futbolistas por plantilla debe ser entre 1 y 20.", nameof(plantilla)));
+        ValidarSi(string.IsNullOrWhiteSpace(plantilla.nombreP),
+            () => new ArgumentException("El nombre de la plantilla es obligatorio.", nameof(plantilla)));
+
+        ValidarSi(plantilla.presupuesto < 0m,
+            () => new ArgumentOutOfRangeException(nameof(plantilla), "El presupuesto no puede ser negativo."));
+
+        ValidarSi(plantilla.presupuesto > 100_000_000m,
+            () => new ArgumentOutOfRangeException(nameof(plantilla), "El presupuesto no puede superar 100.000.000."));
+
+        ValidarSi(plantilla.cantFutbolista > 20,
+            () => new ArgumentOutOfRangeException(nameof(plantilla), "La cantidad máxima de futbolistas por plantilla es 20."));
+
+        ValidarSi(plantilla.idUsuario == 0,
+            () => new ArgumentException("Debe indicarse el usuario propietario.", nameof(plantilla)));
+
         plantilla.nombreP = plantilla.nombreP.Trim();
         return _repository.Agregar(plantilla);
     }

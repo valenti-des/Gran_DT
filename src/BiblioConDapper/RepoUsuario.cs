@@ -54,4 +54,11 @@ public class RepoUsuario : RepoDapper, IRepoUsuario
     public bool Eliminar(ushort id) =>
         Conexion.Execute(@"DELETE FROM Usuario 
                            WHERE idUsuario = @Id", new { Id = id }) > 0;
+
+    public List<Plantilla> ObtenerPlantillasPorIdUsuario(ushort idUsuario) =>
+        Conexion.Query<Plantilla>(@"
+            SELECT idPlantilla, nombreP, presupuesto, cantFutbolista, idUsuario
+            FROM Plantilla
+            WHERE idUsuario = @IdUsuario
+            ORDER BY idPlantilla;", new { IdUsuario = idUsuario }).AsList();
 }

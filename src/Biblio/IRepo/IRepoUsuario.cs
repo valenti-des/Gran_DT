@@ -7,5 +7,6 @@ public interface IRepoUsuario
     Usuario? ObtenerPorEmail(string email);
     Usuario Agregar(Usuario usuario);
     bool Eliminar(ushort id);
+    List<Plantilla> ObtenerPlantillasPorIdUsuario(ushort idUsuario);
 }
 

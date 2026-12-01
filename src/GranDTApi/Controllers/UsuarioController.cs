@@ -85,6 +85,20 @@ public class UsuarioController : ControllerBase
         }
     }
 
+    [HttpGet("{id}/plantillas")]
+    public ActionResult<List<Plantilla>> ObtenerPlantillasPorIdUsuario(ushort idUsuario)
+    {
+        try
+        {
+            var plantillas = _serviciosUsuario.ObtenerPlantillasPorIdUsuario(idUsuario);
+            return Ok(plantillas);
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(500, new { error = ex.Message });
+        }
+    }
+
     [HttpDelete("{id}")]
     public ActionResult Eliminar(ushort idUsuario)
     {

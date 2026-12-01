@@ -26,21 +26,26 @@ public class ServiciosEquipo
     {
         ArgumentNullException.ThrowIfNull(equipo);
 
-        if (string.IsNullOrWhiteSpace(equipo.nombre))
-        {
-            throw new ArgumentException("El nombre del equipo es obligatorio.", nameof(equipo));
-        }
+        ValidarSi(string.IsNullOrWhiteSpace(equipo.nombre),
+            () => new ArgumentException("El nombre del equipo es obligatorio.", nameof(equipo)));
 
         equipo.nombre = equipo.nombre.Trim();
 
         bool yaExiste = _repository.ObtenerTodos().Any(e =>
             string.Equals(e.nombre.Trim(), equipo.nombre, StringComparison.OrdinalIgnoreCase));
 
-        if (yaExiste)
-        {
-            throw new ArgumentException("Ya existe un equipo con ese nombre.", nameof(equipo));
-        }
+        ValidarSi(yaExiste,
+            () => new ArgumentException("Ya existe un equipo con ese nombre.", nameof(equipo)));
+
         return _repository.Agregar(equipo);
+    }
+
+    private static void ValidarSi(bool condicion, Func<Exception> crearExcepcion)
+    {
+        if (condicion)
+        {
+            throw crearExcepcion();
+        }
     }
 
     public bool Eliminar(byte idEquipo)

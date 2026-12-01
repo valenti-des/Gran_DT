@@ -25,8 +25,8 @@ public class ServiciosPlantillaFutbolista
     {
         ValidarIdPlantilla(idPlantilla);
 
-        if (_plantillaRepository.ObtenerPorId(idPlantilla) is null)
-            throw new KeyNotFoundException("La plantilla no existe.");
+        ValidarSi(_plantillaRepository.ObtenerPorId(idPlantilla) is null,
+            () => new KeyNotFoundException("La plantilla no existe."));
 
         return _repository.ObtenerPorPlantilla(idPlantilla);
     }
@@ -44,18 +44,22 @@ public class ServiciosPlantillaFutbolista
     {
         ValidarIds(idPlantilla, idFutbolista);
 
-        var plantilla = _plantillaRepository.ObtenerPorId(idPlantilla)
-            ?? throw new KeyNotFoundException("La plantilla no existe.");
+        var plantilla = _plantillaRepository.ObtenerPorId(idPlantilla);
+        ValidarSi(plantilla is null,
+            () => new KeyNotFoundException("La plantilla no existe."));
 
         var futbolista = _futbolistaRepository.ObtenerPorId(idFutbolista);
-        if (futbolista is null)
-            throw new KeyNotFoundException("El futbolista no existe.");
+        ValidarSi(futbolista is null,
+            () => new KeyNotFoundException("El futbolista no existe."));
 
-        if (_repository.ObtenerPorId(idPlantilla, idFutbolista) is not null)
-            throw new InvalidOperationException("El futbolista ya está asociado a esta plantilla.");
+        ValidarSi(_repository.ObtenerPorId(idPlantilla, idFutbolista) is not null,
+            () => new InvalidOperationException("El futbolista ya está asociado a esta plantilla."));
 
-        if (plantilla.detalles.Count >= CantidadMaximaFutbolistas)
-            throw new InvalidOperationException("La plantilla alcanzó su cantidad máxima de futbolistas.");
+        ValidarSi(plantilla!.detalles.Count >= CantidadMaximaFutbolistas,
+            () => new InvalidOperationException("La plantilla alcanzó su cantidad máxima de 20 futbolistas."));
+
+        ValidarSi(futbolista!.cotizacion > plantilla.presupuesto,
+            () => new InvalidOperationException("El presupuesto disponible no alcanza para incorporar este futbolista."));
 
         var asociacion = new PlantillaFutbolista
         {
@@ -68,6 +72,24 @@ public class ServiciosPlantillaFutbolista
         return _repository.Agregar(asociacion);
     }
 
+    public PlantillaFutbolista Actualizar(
+        uint idPlantilla,
+        ushort idFutbolista,
+        bool futbolistaTitular)
+    {
+        ValidarIds(idPlantilla, idFutbolista);
+
+        ValidarSi(_plantillaRepository.ObtenerPorId(idPlantilla) is null,
+            () => new KeyNotFoundException("La plantilla no existe."));
+
+        var asociacion = _repository.ObtenerPorId(idPlantilla, idFutbolista);
+        ValidarSi(asociacion is null,
+            () => new KeyNotFoundException("El futbolista no pertenece a esta plantilla."));
+
+        asociacion!.futbolistaTitular = futbolistaTitular;
+        return _repository.Actualizar(asociacion);
+    }
+
     public bool Eliminar(uint idPlantilla, ushort idFutbolista)
     {
         ValidarIds(idPlantilla, idFutbolista);
@@ -78,13 +100,21 @@ public class ServiciosPlantillaFutbolista
     {
         ValidarIdPlantilla(idPlantilla);
 
-        if (idFutbolista == 0)
-            throw new ArgumentOutOfRangeException(nameof(idFutbolista), "El id del futbolista debe ser mayor que cero.");
+        ValidarSi(idFutbolista == 0,
+            () => new ArgumentOutOfRangeException(nameof(idFutbolista), "El id del futbolista debe ser mayor que cero."));
     }
 
     private static void ValidarIdPlantilla(uint idPlantilla)
     {
-        if (idPlantilla == 0)
-            throw new ArgumentOutOfRangeException(nameof(idPlantilla), "El id de la plantilla debe ser mayor que cero.");
+        ValidarSi(idPlantilla == 0,
+            () => new ArgumentOutOfRangeException(nameof(idPlantilla), "El id de la plantilla debe ser mayor que cero."));
+    }
+
+    private static void ValidarSi(bool condicion, Func<Exception> crearExcepcion)
+    {
+        if (condicion)
+        {
+            throw crearExcepcion();
+        }
     }
 }
