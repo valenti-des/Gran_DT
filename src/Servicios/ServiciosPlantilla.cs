@@ -23,6 +23,17 @@ public class ServiciosPlantilla
         return _repository.ObtenerPorId(id);
     }
 
+    public decimal? ObtenerPuntajeFecha(uint idPlantilla, byte nroFecha)
+    {
+        if (idPlantilla == 0)
+            throw new ArgumentOutOfRangeException(nameof(idPlantilla), "El id de la plantilla debe ser mayor que cero.");
+
+        if (nroFecha is < 1 or > 50)
+            throw new ArgumentOutOfRangeException(nameof(nroFecha), "El número de fecha debe estar entre 1 y 50.");
+
+        return _repository.ObtenerPuntajeFecha(idPlantilla, nroFecha);
+    }
+
     public Plantilla? ObtenerTodoDelUsuario(ushort idUsuario)
     {
         return _repository.ObtenerTodoDelUsuario(idUsuario);

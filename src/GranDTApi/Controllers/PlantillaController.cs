@@ -95,6 +95,27 @@ public class PlantillaController : ControllerBase
         }
     }
 
+    [HttpGet("~/api/plantillas/{idPlantilla}/puntaje/{fecha}")]
+    public ActionResult<decimal> ObtenerPuntajeFecha(uint idPlantilla, byte fecha)
+    {
+        try
+        {
+            var puntaje = _serviciosPlantilla.ObtenerPuntajeFecha(idPlantilla, fecha);
+            if (puntaje is null)
+                return NotFound(new { error = "La plantilla no existe." });
+
+            return Ok(puntaje.Value);
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { error = ex.Message });
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(500, new { error = ex.Message });
+        }
+    }
+
     [HttpDelete("{idPlantilla}")]
     public ActionResult Eliminar(uint idPlantilla)
     {

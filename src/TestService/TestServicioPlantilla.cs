@@ -106,6 +106,41 @@ public class ServiciosPlantillaTests
     }
 
     [Fact]
+    public void ObtenerPuntajeFecha_IdYFechaValidos_DevuelvePuntajeDelRepositorio()
+    {
+        _repoPlantillaMock.Setup(repo => repo.ObtenerPuntajeFecha(7, 3)).Returns(18.5m);
+
+        var resultado = _serviciosPlantilla.ObtenerPuntajeFecha(7, 3);
+
+        Assert.Equal(18.5m, resultado);
+    }
+
+    [Fact]
+    public void ObtenerPuntajeFecha_IdPlantillaInexistente_DevuelveNull()
+    {
+        _repoPlantillaMock.Setup(repo => repo.ObtenerPuntajeFecha(999, 3)).Returns((decimal?)null);
+
+        var resultado = _serviciosPlantilla.ObtenerPuntajeFecha(999, 3);
+
+        Assert.Null(resultado);
+    }
+
+    [Theory]
+    [InlineData(0, 3)]
+    [InlineData(7, 0)]
+    [InlineData(7, 51)]
+    public void ObtenerPuntajeFecha_ParametrosFueraDeRango_LanzaArgumentOutOfRangeException(
+        uint idPlantilla,
+        byte nroFecha)
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(
+            () => _serviciosPlantilla.ObtenerPuntajeFecha(idPlantilla, nroFecha));
+        _repoPlantillaMock.Verify(
+            repo => repo.ObtenerPuntajeFecha(It.IsAny<uint>(), It.IsAny<byte>()),
+            Times.Never);
+    }
+
+    [Fact]
     public void ObtenerTodoDelUsuario_PlantillaExiste_DevuelvePlantilla()
     {
         const ushort idUsuario = 7;

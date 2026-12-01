@@ -35,6 +35,18 @@ public class RepoPlantilla : RepoDapper, IRepoPlantilla
         return plantilla;
     }
 
+    public decimal? ObtenerPuntajeFecha(uint idPlantilla, byte nroFecha) =>
+        Conexion.QuerySingleOrDefault<decimal?>(@"
+            SELECT COALESCE(SUM(p.puntuacion), 0)
+            FROM Plantilla pl
+            LEFT JOIN Futbolista_Plantilla fp
+                ON fp.idPlantilla = pl.idPlantilla AND fp.futbolistaTitular = 1
+            LEFT JOIN Puntuacion p
+                ON p.idFutbolista = fp.idFutbolista AND p.nroFecha = @NroFecha
+            WHERE pl.idPlantilla = @IdPlantilla
+            GROUP BY pl.idPlantilla",
+            new { IdPlantilla = idPlantilla, NroFecha = nroFecha });
+
     public Plantilla? ObtenerTodoDelUsuario(ushort idUsuario)
     {
         var plantilla = Conexion.QuerySingleOrDefault<Plantilla>(
