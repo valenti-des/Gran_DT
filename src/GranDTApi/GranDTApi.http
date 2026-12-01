@@ -15,6 +15,11 @@ Accept: application/json
 
 ###
 
+GET {{GranDTApi_HostAddress}}/api/plantilla/usuario/1
+Accept: application/json
+
+###
+
 POST {{GranDTApi_HostAddress}}/api/equipo
 Content-Type: application/json
 

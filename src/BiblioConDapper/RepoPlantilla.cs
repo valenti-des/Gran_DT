@@ -35,6 +35,19 @@ public class RepoPlantilla : RepoDapper, IRepoPlantilla
         return plantilla;
     }
 
+    public Plantilla? ObtenerTodoDelUsuario(ushort idUsuario)
+    {
+        var plantilla = Conexion.QuerySingleOrDefault<Plantilla>(
+            $"{SelectSql} WHERE idUsuario = @IdUsuario",
+            new { IdUsuario = idUsuario });
+
+        if (plantilla is null)
+            return null;
+
+        CargarDetalles(new List<Plantilla> { plantilla });
+        return plantilla;
+    }
+
 
     private void CargarDetalles(IList<Plantilla> plantillas)
     {

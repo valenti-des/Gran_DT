@@ -57,6 +57,25 @@ public class PlantillaController : ControllerBase
         }
     }
 
+    [HttpGet("usuario/{idUsuario}")]
+    public ActionResult<PlantillaSalida> ObtenerTodoDelUsuario(ushort idUsuario)
+    {
+        try
+        {
+            var plantilla = _serviciosPlantilla.ObtenerTodoDelUsuario(idUsuario);
+            if (plantilla is null)
+            {
+                return NotFound(new { error = "El usuario no tiene una plantilla." });
+            }
+
+            return Ok(ConvertirASalida(plantilla));
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new { error = ex.Message });
+        }
+    }
+
     [HttpGet("{idPlantilla}")]
     public ActionResult<PlantillaSalida> ObtenerPorId(uint idPlantilla)
     {

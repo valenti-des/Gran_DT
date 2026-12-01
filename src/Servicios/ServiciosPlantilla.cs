@@ -23,6 +23,11 @@ public class ServiciosPlantilla
         return _repository.ObtenerPorId(id);
     }
 
+    public Plantilla? ObtenerTodoDelUsuario(ushort idUsuario)
+    {
+        return _repository.ObtenerTodoDelUsuario(idUsuario);
+    }
+
     public Plantilla Agregar(Plantilla plantilla)
     {
         ArgumentNullException.ThrowIfNull(plantilla);

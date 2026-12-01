@@ -106,6 +106,19 @@ public class ServiciosPlantillaTests
     }
 
     [Fact]
+    public void ObtenerTodoDelUsuario_PlantillaExiste_DevuelvePlantilla()
+    {
+        const ushort idUsuario = 7;
+        var plantilla = new Plantilla { idPlantilla = 1, idUsuario = idUsuario, nombreP = "Titulares" };
+        _repoPlantillaMock.Setup(repo => repo.ObtenerTodoDelUsuario(idUsuario)).Returns(plantilla);
+
+        var resultado = _serviciosPlantilla.ObtenerTodoDelUsuario(idUsuario);
+
+        Assert.Same(plantilla, resultado);
+        _repoPlantillaMock.Verify(repo => repo.ObtenerTodoDelUsuario(idUsuario), Times.Once);
+    }
+
+    [Fact]
     public void Eliminar_IdValido_DevuelveResultadoDelRepositorio()
     {
         const ushort idAEliminar = 15;
