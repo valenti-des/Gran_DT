@@ -16,7 +16,7 @@ public class UsuarioController : ControllerBase
     }
 
     [HttpPost]
-    public ActionResult<Usuario> Agregar([FromBody] UsuarioCreacion usuario)
+    public ActionResult<UsuarioSalida> Agregar([FromBody] UsuarioCreacion usuario)
     {
         try
         {
@@ -31,17 +31,10 @@ public class UsuarioController : ControllerBase
 
             var creado = _serviciosUsuario.Agregar(nuevoUsuario);
 
-            var usuarioSalida = new UsuarioSalida
-            {
-                idUsuario = creado.idUsuario,
-                nombre = creado.nombre,
-                apellido = creado.apellido,
-                fechaNac = creado.fechaNac,
-                email = creado.email
-            };
-
-
-            return CreatedAtAction(nameof(ObtenerPorId), new { id = creado.idUsuario }, usuarioSalida);
+            return CreatedAtAction(
+                nameof(ObtenerPorId),
+                new { id = creado.idUsuario },
+                ConvertirASalida(creado));
         }
         catch (ArgumentException ex)
         {
@@ -54,11 +47,11 @@ public class UsuarioController : ControllerBase
     }
 
     [HttpGet]
-    public ActionResult<IEnumerable<Usuario>> ObtenerTodos()
+    public ActionResult<IEnumerable<UsuarioSalida>> ObtenerTodos()
     {
         try
         {
-            return Ok(_serviciosUsuario.ObtenerTodos());
+            return Ok(_serviciosUsuario.ObtenerTodos().Select(ConvertirASalida));
         }
         catch (Exception ex)
         {
@@ -67,7 +60,7 @@ public class UsuarioController : ControllerBase
     }
 
     [HttpGet("{id}")]
-    public ActionResult<Usuario> ObtenerPorId(byte idUsuario)
+    public ActionResult<UsuarioSalida> ObtenerPorId(byte idUsuario)
     {
         try
         {
@@ -77,7 +70,7 @@ public class UsuarioController : ControllerBase
                 return NotFound(new { error = "El usuario no existe." });
             }
 
-            return Ok(usuario);
+            return Ok(ConvertirASalida(usuario));
         }
         catch (Exception ex)
         {
@@ -85,7 +78,7 @@ public class UsuarioController : ControllerBase
         }
     }
 
-    [HttpGet("{idUsuario}/plantillas")]
+    [HttpGet("{id}/plantillas")]
     public ActionResult<List<Plantilla>> ObtenerPlantillasPorIdUsuario(ushort idUsuario)
     {
         try

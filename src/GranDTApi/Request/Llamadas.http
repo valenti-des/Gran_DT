@@ -160,7 +160,7 @@ Content-Type: {{contentType}}
 # 6. GET /api/usuarios/{id}/plantillas -> 200, lista de plantillas; 404 si no existe
 # ------------------------------------------------------------------------------
 ### Listar plantillas de un usuario (esperado: 200 OK)
-GET {{baseUrl}}/api/usuarios/{{usuarioId}}/plantillas
+GET {{baseUrl}}/api/Usuario/{{idUsuario}}/plantillas
 Accept: {{contentType}}
 
 ### [Caso de error - 404 Not Found] Usuario inexistente
