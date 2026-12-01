@@ -13,24 +13,17 @@ public class RepoUsuario : RepoDapper, IRepoUsuario
 
     public List<Usuario> ObtenerTodos() =>
         Conexion.Query<Usuario>(@"
-            SELECT idUsuario, nombre, apellido, email, fechaNac, contrasena, es_admin
+            SELECT idUsuario, nombre, apellido, email, fechaNac, es_admin
             FROM Usuario").AsList();
 
     public Usuario? ObtenerPorId(ushort id) =>
         Conexion.QuerySingleOrDefault<Usuario>(@"
-            SELECT idUsuario, nombre, apellido, email, fechaNac, contrasena, es_admin
+            SELECT idUsuario, nombre, apellido, email, fechaNac, es_admin
             FROM Usuario
             WHERE idUsuario = @Id
             LIMIT 1;", new { Id = id });
 
-    public Usuario? ObtenerPorEmail(string email)
-    {
-        return Conexion.QuerySingleOrDefault<Usuario>(@"
-            SELECT idUsuario, nombre, apellido, email, fechaNac, contrasena, es_admin
-            FROM Usuario
-            WHERE email = @Email
-            LIMIT 1;", new { Email = email });
-    }
+
 
     public Usuario Agregar(Usuario usuario)
     {

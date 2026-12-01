@@ -22,17 +22,7 @@ public class ServiciosUsuario
         return _repository.ObtenerTodos();
     }
 
-    public Usuario? obtenerPorEmail(string email)
-    {
-        if (string.IsNullOrWhiteSpace(email))
-        {
-            throw new ArgumentException("El email es obligatorio.", nameof(email));
-        }
-
-        return _repository.ObtenerPorEmail(email);
-    }
-
-    public Usuario? ObtenerPorId(ushort idUsuario)
+       public Usuario? ObtenerPorId(ushort idUsuario)
     {
         return _repository.ObtenerPorId(idUsuario);
     }
