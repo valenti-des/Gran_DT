@@ -5,7 +5,7 @@ using Servicios;
 namespace GranDTApi.Controllers
 {
     [ApiController]
-    [Route("futbolistas")]
+    [Route("api/[controller]")]
     public class FutbolistasController : ControllerBase
     {
         private readonly ServiciosFutbolista _serviciosFutbolista;

@@ -8,10 +8,10 @@
 @contentType = application/json
 
 # Variables de ejemplo (ajustá los IDs y fechas según tu base de datos / pruebas)
-@futbolistaId = 1
-@usuarioId = 1
-@plantillaId = 1
-@fecha = 2026-11-29
+@idFutbolista = 1
+@idUsuario  = 1
+@idPlantilla = 1
+@fechaNac = "2026-11-29"
 
 
 # ------------------------------------------------------------------------------
@@ -80,7 +80,7 @@ Content-Type: {{contentType}}
 # 4. POST /api/usuarios -> 201, usuario creado sin exponer contraseña; 400 o 409
 # ------------------------------------------------------------------------------
 ### Crear usuario (esperado: 201 Created, respuesta sin password)
-POST {{baseUrl}}/api/usuarios
+POST {{baseUrl}}/api/Usuario
 Content-Type: {{contentType}}
 
 {
@@ -92,23 +92,27 @@ Content-Type: {{contentType}}
 }
 
 ### [Caso de error - 400 Bad Request] Usuario con datos inválidos
-POST {{baseUrl}}/api/usuarios
+POST {{baseUrl}}/api/Usuario
 Content-Type: {{contentType}}
 
 {
-  "nombre": "",
-  "email": "correo-no-valido",
-  "password": "123"
+ "nombre": "Matin",
+  "apellido": "Gomez",
+  "email": "martin.gomez@example.com",
+  "fechaNac": "2030-01-15",
+  "contrasena": "PasswordSegura123!"
 }
 
 ### [Caso de error - 409 Conflict] Usuario con email ya existente
-POST {{baseUrl}}/api/usuarios
+POST {{baseUrl}}/api/Usuario
 Content-Type: {{contentType}}
 
 {
-  "nombre": "Martín Gómez",
+  "nombre": "Matin",
+  "apellido": "Gomez",
   "email": "martin.gomez@example.com",
-  "password": "PasswordSegura123!"
+  "fechaNac": "2000-01-15",
+  "contrasena": "PasswordSegura123!"
 }
 
 
@@ -116,22 +120,21 @@ Content-Type: {{contentType}}
 # 5. POST /api/futbolistas/{id}/puntuaciones -> 201; 400, 404 o 409
 # ------------------------------------------------------------------------------
 ### Registrar puntuación de un futbolista (esperado: 201 Created)
-POST {{baseUrl}}/api/futbolistas/{{futbolistaId}}/puntuaciones
+POST {{baseUrl}}/api/futbolistas/{{idFutbolista}}/puntuaciones
 Content-Type: {{contentType}}
 
 {
-  "fecha": "{{fecha}}",
-  "puntos": 8.5,
-  "comentario": "1 gol y asistencia"
+  "puntuacion": 8.5,
+  "nroFecha": 1
 }
 
 ### [Caso de error - 400 Bad Request] Puntuación inválida
-POST {{baseUrl}}/api/futbolistas/{{futbolistaId}}/puntuaciones
+POST {{baseUrl}}/api/futbolistas/{{idFutbolista}}/puntuaciones
 Content-Type: {{contentType}}
 
 {
-  "fecha": "fecha-invalida",
-  "puntos": -50
+  "puntuacion": 8.5,
+  "nroFecha": 60
 }
 
 ### [Caso de error - 404 Not Found] Futbolista inexistente
@@ -139,17 +142,17 @@ POST {{baseUrl}}/api/futbolistas/999999/puntuaciones
 Content-Type: {{contentType}}
 
 {
-  "fecha": "{{fecha}}",
-  "puntos": 7.0
+  "puntuacion": 9.0,
+  "nroFecha": 1
 }
 
 ### [Caso de error - 409 Conflict] Puntuación duplicada para la misma fecha/jornada
-POST {{baseUrl}}/api/futbolistas/{{futbolistaId}}/puntuaciones
+POST {{baseUrl}}/api/futbolistas/{{idFutbolista}}/puntuaciones
 Content-Type: {{contentType}}
 
 {
-  "fecha": "{{fecha}}",
-  "puntos": 8.5
+  "puntuacion": 8.5,
+  "nroFecha": 1
 }
 
 
