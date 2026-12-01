@@ -1,4 +1,5 @@
 using Biblio;
+using System.Text.Json;
 
 namespace TestUnitarios;
 
@@ -88,5 +89,30 @@ public class TestUnidadPuraPlantilla
         Assert.Equal("Plantilla de prueba", plantilla.nombreP);
         Assert.Equal((ushort)2, plantilla.idUsuario);
         Assert.Equal((byte)20, new Plantilla().maxFutbolistas);
+    }
+
+    [Fact]
+    public void PlantillaSalida_DeberiaIncluirIdSoloEnLaPlantillaYNoEnDetalles()
+    {
+        var salida = new PlantillaSalida
+        {
+            idPlantilla = 1,
+            detalles =
+            [
+                new PlantillaFutbolistaSalida
+                {
+                    idFutbolista = 10,
+                    futbolistaTitular = true,
+                    nombreFutbolista = "Jugador"
+                }
+            ]
+        };
+
+        using var documento = JsonDocument.Parse(JsonSerializer.Serialize(salida));
+        var plantillaJson = documento.RootElement;
+        var detalleJson = plantillaJson.GetProperty("detalles")[0];
+
+        Assert.True(plantillaJson.TryGetProperty("idPlantilla", out _));
+        Assert.False(detalleJson.TryGetProperty("idPlantilla", out _));
     }
 }

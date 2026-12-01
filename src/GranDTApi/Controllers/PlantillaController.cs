@@ -16,7 +16,7 @@ public class PlantillaController : ControllerBase
     }
 
     [HttpPost]
-    public ActionResult<Plantilla> Agregar([FromBody] PlantillaCreacion plantilla)
+    public ActionResult<PlantillaSalida> Agregar([FromBody] PlantillaCreacion plantilla)
     {
         try
         {
@@ -29,7 +29,10 @@ public class PlantillaController : ControllerBase
             };
 
             var creado = _serviciosPlantilla.Agregar(nuevoPlantilla);
-            return CreatedAtAction(nameof(ObtenerPorId), new { idPlantilla = creado.idPlantilla }, creado);
+            return CreatedAtAction(
+                nameof(ObtenerPorId),
+                new { idPlantilla = creado.idPlantilla },
+                ConvertirASalida(creado));
         }
         catch (ArgumentException ex)
         {
@@ -42,11 +45,11 @@ public class PlantillaController : ControllerBase
     }
 
     [HttpGet]
-    public ActionResult<IEnumerable<Plantilla>> ObtenerTodos()
+    public ActionResult<IEnumerable<PlantillaSalida>> ObtenerTodos()
     {
         try
         {
-            return Ok(_serviciosPlantilla.ObtenerTodos());
+            return Ok(_serviciosPlantilla.ObtenerTodos().Select(ConvertirASalida));
         }
         catch (Exception ex)
         {
@@ -55,7 +58,7 @@ public class PlantillaController : ControllerBase
     }
 
     [HttpGet("{idPlantilla}")]
-    public ActionResult<Plantilla> ObtenerPorId(uint idPlantilla)
+    public ActionResult<PlantillaSalida> ObtenerPorId(uint idPlantilla)
     {
         try
         {
@@ -65,7 +68,7 @@ public class PlantillaController : ControllerBase
                 return NotFound(new { error = "La plantilla no existe." });
             }
 
-            return Ok(plantilla);
+            return Ok(ConvertirASalida(plantilla));
         }
         catch (Exception ex)
         {
@@ -93,4 +96,23 @@ public class PlantillaController : ControllerBase
             return StatusCode(500, new { error = ex.Message });
         }
     }
+
+    private static PlantillaSalida ConvertirASalida(Plantilla plantilla) =>
+        new()
+        {
+            idPlantilla = plantilla.idPlantilla,
+            nombreP = plantilla.nombreP,
+            presupuesto = plantilla.presupuesto,
+            cantFutbolista = plantilla.cantFutbolista,
+            maxFutbolistas = plantilla.maxFutbolistas,
+            idUsuario = plantilla.idUsuario,
+            detalles = plantilla.detalles
+                .Select(detalle => new PlantillaFutbolistaSalida
+                {
+                    idFutbolista = detalle.idFutbolista,
+                    futbolistaTitular = detalle.futbolistaTitular,
+                    nombreFutbolista = detalle.nombreFutbolista
+                })
+                .ToList()
+        };
 }
