@@ -114,7 +114,7 @@ public class UsuarioController : ControllerBase
     }
 
     [HttpPost("{usuarioId:int}/plantillas")]
-    public ActionResult<Plantilla> CrearPlantilla(int usuarioId, [FromBody] PlantillaCreacion plantilla)
+    public ActionResult<Plantilla> CrearPlantilla(int usuarioId, [FromBody] PlantillaCreacionUsuario plantilla)
     {
         if (usuarioId < 1 || usuarioId > ushort.MaxValue ||
             _serviciosUsuario.ObtenerPorId((ushort)usuarioId) is null)

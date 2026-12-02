@@ -31,6 +31,11 @@ public class PlantillaCreacion
     public ushort idUsuario { get; set; }
 }
 
+public class PlantillaCreacionUsuario
+{
+    public string nombreP { get; set; } = string.Empty;
+}
+
 public class PlantillaSalida
 {
     public uint idPlantilla { get; set; }
