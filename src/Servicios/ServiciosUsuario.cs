@@ -31,7 +31,7 @@ public class ServiciosUsuario
     {
         if (_repository.ObtenerPorId(idUsuario) is null)
         {
-            throw new ArgumentOutOfRangeException(nameof(idUsuario), "El usuario no existe.");
+            throw new KeyNotFoundException("El usuario no existe.");
         }
         return _repository.ObtenerPlantillasPorIdUsuario(idUsuario);
     }
@@ -50,6 +50,9 @@ public class ServiciosUsuario
 
         ValidarSi(!usuario.email.Contains('@') || usuario.email.Length > 100,
             () => new ArgumentException("El email no tiene un formato válido.", nameof(usuario)));
+        
+        ValidarSi(_repository.ObtenerTodos().Exists(u => u.email == usuario.email),
+            () => new ArgumentException("El email ya está registrado.", nameof(usuario)));
 
         ValidarSi(usuario.fechaNac is not null && usuario.fechaNac > DateOnly.FromDateTime(DateTime.Today),
             () => new ArgumentException("La fecha de nacimiento del usuario no puede ser futura.", nameof(usuario)));

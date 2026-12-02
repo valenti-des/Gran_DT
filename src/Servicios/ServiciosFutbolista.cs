@@ -34,6 +34,7 @@ public class ServiciosFutbolista
         ValidarSi(futbolista.fechaNac == default || futbolista.fechaNac > DateOnly.FromDateTime(DateTime.Today),
             () => new ArgumentException("La fecha de nacimiento del futbolista es inválida.", nameof(futbolista)));
 
+
         ValidarSi(futbolista.cotizacion < 0m,
             () => new ArgumentOutOfRangeException(nameof(futbolista), "La cotización del futbolista no puede ser negativa."));
 

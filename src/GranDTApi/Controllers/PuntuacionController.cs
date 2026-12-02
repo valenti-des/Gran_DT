@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Biblio;
 using Servicios;
+using MySqlConnector;
 
 namespace GranDTApi.Controllers;
 
@@ -17,14 +18,19 @@ public PuntuacionController(ServiciosPuntuacion serviciosPuntuacion)
 
     [HttpPost("~/api/futbolistas/{idFutbolista}/puntuaciones")]
     public ActionResult<puntuacionSalida> Agregar(
-        ushort idFutbolista,
+        uint idFutbolista,
         [FromBody] PuntuacionCreacion puntuacion)
     {
         try
         {
+            if (idFutbolista == 0 || idFutbolista > ushort.MaxValue)
+            {
+                return NotFound(new { error = "El futbolista no existe." });
+            }
+
             var nuevaPuntuacion = new Puntuacion
             {
-                idFutbolista = idFutbolista,
+                idFutbolista = (ushort)idFutbolista,
                 puntuacion = puntuacion.puntuacion,
                 nroFecha = puntuacion.nroFecha
             };
@@ -46,6 +52,17 @@ public PuntuacionController(ServiciosPuntuacion serviciosPuntuacion)
         catch (InvalidOperationException ex)
         {
             return Conflict(new { error = ex.Message });
+        }
+        catch (MySqlException ex) when (
+            ex.SqlState == "45000" ||
+            ex.Number == 1062 ||
+            ex.Message.Contains("ya tiene una puntuacion", StringComparison.OrdinalIgnoreCase) ||
+            ex.Message.Contains("duplicada", StringComparison.OrdinalIgnoreCase))
+        {
+            return Conflict(new
+            {
+                error = "El futbolista ya tiene una puntuación registrada para esa fecha."
+            });
         }
         catch (Exception ex)
         {

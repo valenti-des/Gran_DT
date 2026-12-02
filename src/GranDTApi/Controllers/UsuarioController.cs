@@ -9,10 +9,12 @@ namespace GranDTApi.Controllers;
 public class UsuarioController : ControllerBase
 {
     private readonly ServiciosUsuario _serviciosUsuario;
+    private readonly ServiciosPlantilla _serviciosPlantilla;
 
-    public UsuarioController(ServiciosUsuario serviciosUsuario)
+    public UsuarioController(ServiciosUsuario serviciosUsuario, ServiciosPlantilla serviciosPlantilla)
     {
         _serviciosUsuario = serviciosUsuario;
+        _serviciosPlantilla = serviciosPlantilla;
     }
 
     [HttpPost]
@@ -89,12 +91,57 @@ public class UsuarioController : ControllerBase
         };
 
     [HttpGet("{id}/plantillas")]
-    public ActionResult<List<Plantilla>> ObtenerPlantillasPorIdUsuario(ushort idUsuario)
+    public ActionResult<List<Plantilla>> ObtenerPlantillasPorIdUsuario(uint id)
     {
+        if (id == 0 || id > ushort.MaxValue)
+        {
+            return NotFound(new { error = "El usuario no existe." });
+        }
+
         try
         {
-            var plantillas = _serviciosUsuario.ObtenerPlantillasPorIdUsuario(idUsuario);
+            var plantillas = _serviciosUsuario.ObtenerPlantillasPorIdUsuario((ushort)id);
             return Ok(plantillas);
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(new { error = ex.Message });
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(500, new { error = ex.Message });
+        }
+    }
+
+    [HttpPost("{usuarioId:int}/plantillas")]
+    public ActionResult<Plantilla> CrearPlantilla(int usuarioId, [FromBody] PlantillaCreacion plantilla)
+    {
+        if (usuarioId < 1 || usuarioId > ushort.MaxValue ||
+            _serviciosUsuario.ObtenerPorId((ushort)usuarioId) is null)
+        {
+            return NotFound(new { error = "El usuario no existe." });
+        }
+
+        try
+        {
+            var nuevaPlantilla = new Plantilla
+            {
+                nombreP = plantilla.nombreP,
+                presupuesto = 90000000m,
+                cantFutbolista = 0,
+                idUsuario = (ushort)usuarioId
+            };
+
+            var creada = _serviciosPlantilla.Agregar(nuevaPlantilla);
+            return CreatedAtAction(
+                nameof(PlantillaController.ObtenerPorId),
+                "Plantilla",
+                new { idPlantilla = creada.idPlantilla },
+                creada);
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { error = ex.Message });
         }
         catch (Exception ex)
         {

@@ -57,3 +57,27 @@ Accept: application/json
 // 4. Quitar el futbolista 1 de la plantilla 1.
 // Este controlador no tiene PUT para editar la asociación; permite crear, consultar y eliminar.
 DELETE {{GranDTApi_HostAddress}}/api/Plantilla/1/futbolistas/1
+
+### Crear plantilla para un usuario (esperado: 201 Created)
+POST {{GranDTApi_HostAddress}}/api/usuarios/1/plantillas
+Content-Type: application/json
+
+{
+	"nombreP": "Equipo Titular Fecha 10"
+}
+
+### Datos de plantilla inválidos (esperado: 400 Bad Request)
+POST {{GranDTApi_HostAddress}}/api/usuarios/1/plantillas
+Content-Type: application/json
+
+{
+	"nombreP": ""
+}
+
+### Usuario inexistente (esperado: 404 Not Found)
+POST {{GranDTApi_HostAddress}}/api/usuarios/999999/plantillas
+Content-Type: application/json
+
+{
+	"nombreP": "Equipo Fantasma"
+}
