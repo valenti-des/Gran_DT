@@ -55,8 +55,10 @@ public PuntuacionController(ServiciosPuntuacion serviciosPuntuacion)
         }
         catch (MySqlException ex) when (
             ex.SqlState == "45000" ||
-            ex.Number == 1062 ||
+            ex.Number is 1062 or 1644 ||
             ex.Message.Contains("ya tiene una puntuacion", StringComparison.OrdinalIgnoreCase) ||
+            ex.Message.Contains("ya tiene una puntuación", StringComparison.OrdinalIgnoreCase) ||
+            ex.Message.Contains("duplicate", StringComparison.OrdinalIgnoreCase) ||
             ex.Message.Contains("duplicada", StringComparison.OrdinalIgnoreCase))
         {
             return Conflict(new
