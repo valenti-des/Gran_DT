@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Text.RegularExpressions;
 using Biblio;
 using Biblio.IRepo;
 
@@ -48,6 +49,9 @@ public class ServiciosPlantilla
 
         ValidarSi(string.IsNullOrWhiteSpace(plantilla.nombreP),
             () => new ArgumentException("El nombre de la plantilla es obligatorio.", nameof(plantilla)));
+
+        ValidarSi(Regex.IsMatch(plantilla.nombreP.Trim(), @"[^\p{L}\p{N}\s]"),
+            () => new ArgumentException("El nombre solo puede contener letras, números y espacios.", nameof(plantilla)));
 
         ValidarSi(plantilla.presupuesto < 0m,
             () => new ArgumentOutOfRangeException(nameof(plantilla), "El presupuesto no puede ser negativo."));
