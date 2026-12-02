@@ -246,7 +246,7 @@ Content-Type: {{contentType}}
 # 9. GET /api/plantillas/{id}/validez -> 200, presupuesto, composición y validación; 404
 # ------------------------------------------------------------------------------
 ### Consultar validez de plantilla (esperado: 200 OK)
-GET {{baseUrl}}/api/plantillas/{{plantillaId}}/validez
+GET {{baseUrl}}/api/plantillas/13/validez
 Accept: {{contentType}}
 
 ### [Caso de error - 404 Not Found] Plantilla inexistente
@@ -258,13 +258,13 @@ Accept: {{contentType}}
 # 10. GET /api/plantillas/{id}/puntaje/{fecha} -> 200, puntaje total de titulares; 400 o 404
 # ------------------------------------------------------------------------------
 ### Consultar puntaje total de titulares en una fecha (esperado: 200 OK)
-GET {{baseUrl}}/api/plantillas/{{plantillaId}}/puntaje/{{fecha}}
+GET {{baseUrl}}/api/plantillas/13/puntaje/1
 Accept: {{contentType}}
 
 ### [Caso de error - 400 Bad Request] Formato de fecha inválido
-GET {{baseUrl}}/api/plantillas/{{plantillaId}}/puntaje/fecha-invalida
+GET {{baseUrl}}/api/plantillas/13/puntaje/fecha-invalida
 Accept: {{contentType}}
 
 ### [Caso de error - 404 Not Found] Plantilla inexistente
-GET {{baseUrl}}/api/plantillas/999999/puntaje/{{fecha}}
+GET {{baseUrl}}/api/plantillas/999999/puntaje/1
 Accept: {{contentType}}
