@@ -141,16 +141,17 @@ Content-Type: {{contentType}}
 POST {{baseUrl}}/api/futbolistas/999999/puntuaciones
 Content-Type: {{contentType}}
 
-{  // da el error 400 y ni el 404, pero es un caso de recurso inexistente
-  "puntuacion": 9.0,
+{
+  "puntuacion": 8,
   "nroFecha": 1
 }
 
+
 ### [Caso de error - 409 Conflict] Puntuación duplicada para la misma fecha/jornada
-POST {{baseUrl}}/api/futbolistas/{{idFutbolista}}/puntuaciones
+POST {{baseUrl}}/api/futbolistas/78/puntuaciones
 Content-Type: {{contentType}}
 
-{      //  lo mismo da internal server error 500 y no el 409, pero es un caso de conflicto de negocio
+{
   "puntuacion": 8.5,
   "nroFecha": 1
 }
@@ -172,12 +173,11 @@ Accept: {{contentType}}
 # 7. POST /api/usuarios/{id}/plantillas -> 201, plantilla creada; 400 o 404
 # ------------------------------------------------------------------------------
 ### Crear plantilla para un usuario (esperado: 201 Created)
-POST {{baseUrl}}/api/usuarios/{{usuarioId}}/plantillas
+POST {{baseUrl}}/api/Usuario/{usuarioId}/plantillas
 Content-Type: {{contentType}}
 
 {
-  "nombre": "Equipo Titular Fecha 10",
-  "presupuestoMaximo": 100000000
+  "nombreP": "Equipo Titular Fecha 10"
 }
 
 ### [Caso de error - 400 Bad Request] Datos de plantilla inválidos
