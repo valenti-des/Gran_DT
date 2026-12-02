@@ -169,6 +169,9 @@ GET {{baseUrl}}/api/usuarios/999999/plantillas
 Accept: {{contentType}}
 
 
+// no ponene plantilla inecciostente solo arroja el eerror
+
+
 # ------------------------------------------------------------------------------
 # 7. POST /api/usuarios/{id}/plantillas -> 201, plantilla creada; 400 o 404
 # ------------------------------------------------------------------------------
