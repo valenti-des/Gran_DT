@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.Text.RegularExpressions;
 using Biblio;
 using Biblio.IRepo;
 
@@ -7,13 +8,16 @@ namespace Servicios;
 public class ServiciosUsuario
 {
     private readonly IRepoUsuario _repository;
+    private readonly IRepoPlantilla _plantillaRepository;
     private readonly IEstrategiaCodificacion _estrategiaCodificacion;
 
     public ServiciosUsuario(
         IRepoUsuario repository,
+        IRepoPlantilla plantillaRepository,
         IEstrategiaCodificacion estrategiaCodificacion)
     {
         _repository = repository;
+        _plantillaRepository = plantillaRepository;
         _estrategiaCodificacion = estrategiaCodificacion;
     }
 
@@ -27,12 +31,33 @@ public class ServiciosUsuario
         return _repository.ObtenerPorId(idUsuario);
     }
 
+
+    public Plantilla CrearPlantilla(PlantillaCreacionUsuario plantilla, ushort idUsuario)
+    {
+        ArgumentNullException.ThrowIfNull(plantilla);
+
+        ValidarSi(string.IsNullOrWhiteSpace(plantilla.nombreP),
+            () => new ArgumentException("El nombre de la plantilla es obligatorio.", nameof(plantilla)));
+        ValidarSi(!Regex.IsMatch(plantilla.nombreP, @"^[9áéíóúÁÉÍÓÚ?¡¿!%#]+$"),
+            () => new ArgumentException("No se pueden usar caracteres especiales.", nameof(plantilla)));
+
+        var nuevaPlantilla = new Plantilla
+        {
+            nombreP = plantilla.nombreP,
+            idUsuario = idUsuario
+        };
+
+        return _plantillaRepository.Agregar(nuevaPlantilla);
+        
+    }
      public List<Plantilla> ObtenerPlantillasPorIdUsuario(ushort idUsuario)
     {
         if (_repository.ObtenerPorId(idUsuario) is null)
         {
             throw new KeyNotFoundException("El usuario no existe.");
         }
+
+        
         return _repository.ObtenerPlantillasPorIdUsuario(idUsuario);
     }
 

@@ -32,4 +32,5 @@ public class TestUnidadPuraPlantillaFutbolista
 
         Assert.Equal(new[] { "futbolistaTitular", "idFutbolista", "idPlantilla" }, propiedades);
     }
+
 }

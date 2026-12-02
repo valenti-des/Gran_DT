@@ -6,7 +6,6 @@ namespace Servicios;
 public class ServiciosPlantillaFutbolista
 {
     private const byte CantidadMaximaFutbolistas = 20;
-
     private readonly IRepoPlantillaFutbolista _repository;
     private readonly IRepoPlantilla _plantillaRepository;
     private readonly IRepoFutbolista _futbolistaRepository;
@@ -61,6 +60,9 @@ public class ServiciosPlantillaFutbolista
         ValidarSi(futbolista!.cotizacion > plantilla.presupuesto,
             () => new InvalidOperationException("El presupuesto disponible no alcanza para incorporar este futbolista."));
 
+        ValidarSi(plantilla.cantFutbolista > 20,
+            () => new ArgumentOutOfRangeException(nameof(plantilla), "La cantidad máxima de futbolistas por plantilla es 20."));
+            
         var asociacion = new PlantillaFutbolista
         {
             idPlantilla = idPlantilla,

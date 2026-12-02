@@ -55,9 +55,6 @@ public class ServiciosPlantilla
         ValidarSi(plantilla.presupuesto > 100_000_000m,
             () => new ArgumentOutOfRangeException(nameof(plantilla), "El presupuesto no puede superar 100.000.000."));
 
-        ValidarSi(plantilla.cantFutbolista > 20,
-            () => new ArgumentOutOfRangeException(nameof(plantilla), "La cantidad máxima de futbolistas por plantilla es 20."));
-
         ValidarSi(plantilla.idUsuario == 0,
             () => new ArgumentException("Debe indicarse el usuario propietario.", nameof(plantilla)));
 
