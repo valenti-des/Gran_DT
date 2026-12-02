@@ -220,6 +220,7 @@ Content-Type: {{contentType}}
   "idFutbolista": null,
   "futbolistaTitular": "no-booleano"
 }
+// no se pone el cos de erro 400 al no respetar el formato de futboois
 
 ### [Caso de error - 404 Not Found] Plantilla o futbolista inexistente
 POST {{baseUrl}}/api/Plantilla/futbolistas
@@ -268,3 +269,5 @@ Accept: {{contentType}}
 ### [Caso de error - 404 Not Found] Plantilla inexistente
 GET {{baseUrl}}/api/plantillas/999999/puntaje/1
 Accept: {{contentType}}
+
+// da error 500 en ves de 400
