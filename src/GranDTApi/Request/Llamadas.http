@@ -173,7 +173,7 @@ Accept: {{contentType}}
 # 7. POST /api/usuarios/{id}/plantillas -> 201, plantilla creada; 400 o 404
 # ------------------------------------------------------------------------------
 ### Crear plantilla para un usuario (esperado: 201 Created)
-POST {{baseUrl}}/api/Usuario/{usuarioId}/plantillas
+POST {{baseUrl}}/api/Usuario/4/plantillas
 Content-Type: {{contentType}}
 
 {
@@ -181,12 +181,11 @@ Content-Type: {{contentType}}
 }
 
 ### [Caso de error - 400 Bad Request] Datos de plantilla inválidos
-POST {{baseUrl}}/api/usuarios/{{usuarioId}}/plantillas
+POST {{baseUrl}}/api/Usuario/4/plantillas
 Content-Type: {{contentType}}
 
 {
-  "nombre": "",
-  "presupuestoMaximo": -1
+  "nombreP": "ddadawda!"
 }
 
 ### [Caso de error - 404 Not Found] Usuario inexistente al crear plantilla
@@ -194,8 +193,7 @@ POST {{baseUrl}}/api/usuarios/999999/plantillas
 Content-Type: {{contentType}}
 
 {
-  "nombre": "Equipo Fantasma",
-  "presupuestoMaximo": 100000000
+  "nombreP": "Equipo Titular Fecha 10"
 }
 
 
@@ -203,39 +201,44 @@ Content-Type: {{contentType}}
 # 8. POST /api/plantillas/{id}/jugadores -> 200, plantilla actualizada; 400, 404 o 409
 # ------------------------------------------------------------------------------
 ### Agregar o actualizar jugador en plantilla (esperado: 200 OK)
-POST {{baseUrl}}/api/plantillas/{{plantillaId}}/jugadores
+POST {{baseUrl}}/api/Plantilla/futbolistas
 Content-Type: {{contentType}}
 
 {
-  "futbolistaId": 1,
-  "esTitular": true
+  "idPlantilla": 13,
+  "idFutbolista": 78,
+  "futbolistaTitular": true
 }
 
 ### [Caso de error - 400 Bad Request] Payload inválido al agregar jugador
-POST {{baseUrl}}/api/plantillas/{{plantillaId}}/jugadores
+POST {{baseUrl}}/api/Plantilla/futbolistas
 Content-Type: {{contentType}}
 
 {
-  "futbolistaId": null,
-  "esTitular": "no-booleano"
+
+  "idPlantilla": 13,
+  "idFutbolista": null,
+  "futbolistaTitular": "no-booleano"
 }
 
 ### [Caso de error - 404 Not Found] Plantilla o futbolista inexistente
-POST {{baseUrl}}/api/plantillas/999999/jugadores
+POST {{baseUrl}}/api/Plantilla/futbolistas
 Content-Type: {{contentType}}
 
 {
-  "futbolistaId": 999999,
-  "esTitular": true
+  "idPlantilla": 13,
+  "idFutbolista": 78,
+  "futbolistaTitular": true
 }
 
 ### [Caso de error - 409 Conflict] Sin presupuesto, cupo lleno o jugador ya en plantilla
-POST {{baseUrl}}/api/plantillas/{{plantillaId}}/jugadores
+POST {{baseUrl}}/api/Plantilla/futbolistas
 Content-Type: {{contentType}}
 
 {
-  "futbolistaId": 1,
-  "esTitular": true
+  "idPlantilla": 13,
+  "idFutbolista": 34,
+  "futbolistaTitular": true
 }
 
 

@@ -23,7 +23,7 @@ public class PlantillaFutbolistaCreacion
     public uint idPlantilla { get; set; }
     public ushort idFutbolista { get; set; }
     public bool futbolistaTitular { get; set; }
-    public string nombreFutbolista { get; set; } = string.Empty;
+    
 }
 
 public class PlantillaFutbolistaSalida
