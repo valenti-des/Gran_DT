@@ -1,5 +1,6 @@
 using Biblio;
 using Biblio.IRepo;
+using System.Text.Json;
 
 namespace Servicios;
 
@@ -37,21 +38,53 @@ public class ServiciosPlantillaFutbolista
     }
 
     public PlantillaFutbolista Agregar(
-        uint idPlantilla,
-        ushort idFutbolista,
-        bool futbolistaTitular)
+        JsonElement idPlantilla,
+        JsonElement idFutbolista,
+        JsonElement futbolistaTitular)
     {
-        ValidarIds(idPlantilla, idFutbolista);
+        var erroresFormato = new List<string>();
+        uint idPlantillaValidado = 0;
+        ushort idFutbolistaValidado = 0;
+        bool futbolistaTitularValidado = false;
 
-        var plantilla = _plantillaRepository.ObtenerPorId(idPlantilla);
+        if (idPlantilla.ValueKind != JsonValueKind.Number ||
+            !idPlantilla.TryGetUInt32(out idPlantillaValidado))
+        {
+            erroresFormato.Add("'idPlantilla' debe ser un número entero uint.");
+        }
+
+        if (idFutbolista.ValueKind != JsonValueKind.Number ||
+            !idFutbolista.TryGetUInt16(out idFutbolistaValidado))
+        {
+            erroresFormato.Add("'idFutbolista' debe ser un número entero ushort.");
+        }
+
+        if (futbolistaTitular.ValueKind is not (JsonValueKind.True or JsonValueKind.False))
+        {
+            erroresFormato.Add("'futbolistaTitular' debe ser booleano (true o false).");
+        }
+        else
+        {
+            futbolistaTitularValidado = futbolistaTitular.GetBoolean();
+        }
+
+        if (erroresFormato.Count > 0)
+        {
+            throw new ArgumentException(
+                $"Formato inválido: {string.Join(" ", erroresFormato)} Respeta el formato de los tipos de dato.");
+        }
+
+        ValidarIds(idPlantillaValidado, idFutbolistaValidado);
+
+        var plantilla = _plantillaRepository.ObtenerPorId(idPlantillaValidado);
         ValidarSi(plantilla is null,
             () => new KeyNotFoundException("La plantilla no existe."));
 
-        var futbolista = _futbolistaRepository.ObtenerPorId(idFutbolista);
+        var futbolista = _futbolistaRepository.ObtenerPorId(idFutbolistaValidado);
         ValidarSi(futbolista is null,
             () => new KeyNotFoundException("El futbolista no existe."));
 
-        ValidarSi(_repository.ObtenerPorId(idPlantilla, idFutbolista) is not null,
+        ValidarSi(_repository.ObtenerPorId(idPlantillaValidado, idFutbolistaValidado) is not null,
             () => new InvalidOperationException("El futbolista ya está asociado a esta plantilla."));
 
         ValidarSi(plantilla!.detalles.Count >= CantidadMaximaFutbolistas,
@@ -65,16 +98,14 @@ public class ServiciosPlantillaFutbolista
             
         var asociacion = new PlantillaFutbolista
         {
-            idPlantilla = idPlantilla,
-            idFutbolista = idFutbolista,
-            futbolistaTitular = futbolistaTitular,
+            idPlantilla = idPlantillaValidado,
+            idFutbolista = idFutbolistaValidado,
+            futbolistaTitular = futbolistaTitularValidado,
             nombreFutbolista = $"{futbolista.nombre} {futbolista.apellido}".Trim()
         };
 
         return _repository.Agregar(asociacion);
     }
-
-    
 
     public bool Eliminar(uint idPlantilla, ushort idFutbolista)
     {
@@ -87,13 +118,17 @@ public class ServiciosPlantillaFutbolista
         ValidarIdPlantilla(idPlantilla);
 
         ValidarSi(idFutbolista == 0,
-            () => new ArgumentOutOfRangeException(nameof(idFutbolista), "El id del futbolista debe ser mayor que cero."));
+            () => new ArgumentOutOfRangeException(
+                nameof(idFutbolista),
+                "El campo 'idFutbolista' debe ser un número entero ushort mayor que cero; respeta el formato del tipo de dato."));
     }
 
     private static void ValidarIdPlantilla(uint idPlantilla)
     {
         ValidarSi(idPlantilla == 0,
-            () => new ArgumentOutOfRangeException(nameof(idPlantilla), "El id de la plantilla debe ser mayor que cero."));
+            () => new ArgumentOutOfRangeException(
+                nameof(idPlantilla),
+                "El campo 'idPlantilla' debe ser un número entero uint mayor que cero; respeta el formato del tipo de dato."));
     }
 
     private static void ValidarSi(bool condicion, Func<Exception> crearExcepcion)

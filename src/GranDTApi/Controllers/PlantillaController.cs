@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Biblio;
 using Servicios;
+using MySqlConnector;
 
 namespace GranDTApi.Controllers;
 
@@ -107,6 +108,14 @@ public class PlantillaController : ControllerBase
             return Ok(puntaje.Value);
         }
         catch (ArgumentException ex)
+        {
+            return BadRequest(new { error = ex.Message });
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return BadRequest(new { error = ex.Message });
+        }
+        catch (MySqlException ex)
         {
             return BadRequest(new { error = ex.Message });
         }

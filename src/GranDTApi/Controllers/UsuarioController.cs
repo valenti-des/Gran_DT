@@ -90,7 +90,7 @@ public class UsuarioController : ControllerBase
             fechaNac = usuario.fechaNac
         };
 
-    [HttpGet("{id}/plantillas")]
+    [HttpGet("~/api/usuarios/{id}/plantillas")]
     public ActionResult<List<Plantilla>> ObtenerPlantillasPorIdUsuario(uint id)
     {
         if (id == 0 || id > ushort.MaxValue)

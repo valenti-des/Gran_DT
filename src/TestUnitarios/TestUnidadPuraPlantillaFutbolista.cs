@@ -11,17 +11,18 @@ public class TestUnidadPuraPlantillaFutbolista
     {
         var detalle = new PlantillaFutbolistaCreacion();
 
-        Assert.False(detalle.futbolistaTitular);
-        Assert.Equal((uint)0, detalle.idPlantilla);
-        Assert.Equal((ushort)0, detalle.idFutbolista);
+        Assert.Equal(JsonValueKind.Undefined, detalle.idPlantilla.ValueKind);
+        Assert.Equal(JsonValueKind.Undefined, detalle.idFutbolista.ValueKind);
+        Assert.Equal(JsonValueKind.Undefined, detalle.futbolistaTitular.ValueKind);
 
-        detalle.futbolistaTitular = true;
-        detalle.idPlantilla = 2;
-        detalle.idFutbolista = 3;
+        using var valores = JsonDocument.Parse("[2,3,true]");
+        detalle.idPlantilla = valores.RootElement[0].Clone();
+        detalle.idFutbolista = valores.RootElement[1].Clone();
+        detalle.futbolistaTitular = valores.RootElement[2].Clone();
 
-        Assert.True(detalle.futbolistaTitular);
-        Assert.Equal((uint)2, detalle.idPlantilla);
-        Assert.Equal((ushort)3, detalle.idFutbolista);
+        Assert.Equal((uint)2, detalle.idPlantilla.GetUInt32());
+        Assert.Equal((ushort)3, detalle.idFutbolista.GetUInt16());
+        Assert.True(detalle.futbolistaTitular.GetBoolean());
 
         var json = JsonSerializer.Serialize(detalle, new JsonSerializerOptions(JsonSerializerDefaults.Web));
         using var documento = JsonDocument.Parse(json);
