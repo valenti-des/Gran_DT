@@ -38,8 +38,8 @@ public class ServiciosUsuario
 
         ValidarSi(string.IsNullOrWhiteSpace(plantilla.nombreP),
             () => new ArgumentException("El nombre de la plantilla es obligatorio.", nameof(plantilla)));
-        ValidarSi(!Regex.IsMatch(plantilla.nombreP, @"^[9áéíóúÁÉÍÓÚ?¡¿!%#]+$"),
-            () => new ArgumentException("No se pueden usar caracteres especiales.", nameof(plantilla)));
+        ValidarSi(!Regex.IsMatch(plantilla.nombreP, @"^[\p{L}\p{N}\s]+$"),
+            () => new ArgumentException("El nombre solo puede contener letras, números y espacios.", nameof(plantilla)));
 
         var nuevaPlantilla = new Plantilla
         {
