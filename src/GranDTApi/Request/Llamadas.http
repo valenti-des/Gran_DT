@@ -66,7 +66,7 @@ POST {{baseUrl}}/api/Futbolistas
 Content-Type: {{contentType}}
 
 {
-  "nombre": "Julián Álvarez",
+  "nombre": "Julián",
   "apellido": "Álvarez",
   "apodo": "El Araña",
   "fechaNac": "2000-01-31",
@@ -107,7 +107,7 @@ Content-Type: {{contentType}}
 POST {{baseUrl}}/api/Usuario
 Content-Type: {{contentType}}
 
-{
+{  // da el error 500 de ya existe y no el 409, pero es un caso de conflicto de negocio
   "nombre": "Matin",
   "apellido": "Gomez",
   "email": "martin.gomez@example.com",
@@ -120,7 +120,7 @@ Content-Type: {{contentType}}
 # 5. POST /api/futbolistas/{id}/puntuaciones -> 201; 400, 404 o 409
 # ------------------------------------------------------------------------------
 ### Registrar puntuación de un futbolista (esperado: 201 Created)
-POST {{baseUrl}}/api/futbolistas/{{idFutbolista}}/puntuaciones
+POST {{baseUrl}}/api/futbolistas/78/puntuaciones
 Content-Type: {{contentType}}
 
 {
@@ -141,7 +141,7 @@ Content-Type: {{contentType}}
 POST {{baseUrl}}/api/futbolistas/999999/puntuaciones
 Content-Type: {{contentType}}
 
-{
+{  // da el error 400 y ni el 404, pero es un caso de recurso inexistente
   "puntuacion": 9.0,
   "nroFecha": 1
 }
@@ -150,7 +150,7 @@ Content-Type: {{contentType}}
 POST {{baseUrl}}/api/futbolistas/{{idFutbolista}}/puntuaciones
 Content-Type: {{contentType}}
 
-{
+{      //  lo mismo da internal server error 500 y no el 409, pero es un caso de conflicto de negocio
   "puntuacion": 8.5,
   "nroFecha": 1
 }
@@ -160,9 +160,9 @@ Content-Type: {{contentType}}
 # 6. GET /api/usuarios/{id}/plantillas -> 200, lista de plantillas; 404 si no existe
 # ------------------------------------------------------------------------------
 ### Listar plantillas de un usuario (esperado: 200 OK)
-GET {{baseUrl}}/api/Usuario/{{idUsuario}}/plantillas
-Accept: {{contentType}}
-
+GET {{baseUrl}}/api/Usuario/4/plantillas
+Accept: {{contentType}}  
+// pone que el ususario no edxiste 
 ### [Caso de error - 404 Not Found] Usuario inexistente
 GET {{baseUrl}}/api/usuarios/999999/plantillas
 Accept: {{contentType}}
