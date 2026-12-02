@@ -68,11 +68,10 @@ public class ServiciosPlantillaFutbolista
             futbolistaTitularValidado = futbolistaTitular.GetBoolean();
         }
 
-        if (erroresFormato.Count > 0)
-        {
-            throw new ArgumentException(
-                $"Formato inválido: {string.Join(" ", erroresFormato)} Respeta el formato de los tipos de dato.");
-        }
+        ValidarSi(
+            erroresFormato.Count > 0,
+            () => new ArgumentException(
+                $"Formato inválido: {string.Join(" ", erroresFormato)} Respeta el formato de los tipos de dato."));
 
         ValidarIds(idPlantillaValidado, idFutbolistaValidado);
 
