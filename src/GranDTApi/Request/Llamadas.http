@@ -43,7 +43,7 @@ Content-Type: {{contentType}}
   "apodo": "El Araña",
   "fechaNac": "2000-01-31",
   "cotizacion": 12000000,
-  "idEquipo": 1,
+  "idEquipo": 5,
   "idTipoFutbolista": 4
 }
 
@@ -86,7 +86,7 @@ Content-Type: {{contentType}}
 {
   "nombre": "Matin",
   "apellido": "Gomez",
-  "email": "martin.gomez@example.com",
+  "email": "martin.gomez123@example.com",
   "fechaNac": "2000-01-15",
   "contrasena": "PasswordSegura123!"
 }
@@ -104,10 +104,11 @@ Content-Type: {{contentType}}
 }
 
 ### [Caso de error - 409 Conflict] Usuario con email ya existente
+
 POST {{baseUrl}}/api/Usuario
 Content-Type: {{contentType}}
 
-{  // da el error 500 de ya existe y no el 409, pero es un caso de conflicto de negocio
+{
   "nombre": "Matin",
   "apellido": "Gomez",
   "email": "martin.gomez@example.com",
