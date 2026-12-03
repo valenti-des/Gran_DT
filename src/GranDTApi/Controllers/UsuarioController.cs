@@ -38,6 +38,10 @@ public class UsuarioController : ControllerBase
                 new { id = creado.idUsuario },
                 ConvertirASalida(creado));
         }
+        catch (ArgumentException ex) when (ex.Message.StartsWith("El email ya está registrado."))
+        {
+            return Conflict(new { error = ex.Message });
+        }
         catch (ArgumentException ex)
         {
             return BadRequest(new { error = ex.Message });
