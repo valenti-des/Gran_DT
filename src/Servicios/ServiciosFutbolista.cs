@@ -51,6 +51,14 @@ public class ServiciosFutbolista
         futbolista.apellido = futbolista.apellido.Trim();
         futbolista.apodo = futbolista.apodo?.Trim();
 
+        var futbolistasExistentes = _repository.ObtenerTodos();
+        var yaExiste = futbolistasExistentes?.Exists(f =>
+            string.Equals(f.nombre?.Trim(), futbolista.nombre, StringComparison.OrdinalIgnoreCase) &&
+            string.Equals(f.apellido?.Trim(), futbolista.apellido, StringComparison.OrdinalIgnoreCase)) == true;
+
+        ValidarSi(yaExiste,
+            () => new InvalidOperationException("Ya existe un futbolista con ese nombre y apellido."));
+
         return _repository.Agregar(futbolista);
     }
 

@@ -53,6 +53,29 @@ public class ServiciosFutbolistaTests
     }
 
     [Fact]
+    public void Agregar_FutbolistaDuplicado_LanzaInvalidOperationException()
+    {
+        var futbolista = new Futbolista
+        {
+            nombre = "Julián",
+            apellido = "Álvarez",
+            fechaNac = new DateOnly(2000, 1, 31),
+            cotizacion = 12_000_000m,
+            idEquipo = 1,
+            idTipoFutbolista = 4
+        };
+
+        _repoFutbolistaMock.Setup(repo => repo.ObtenerTodos()).Returns(
+            [new Futbolista { nombre = "Julián", apellido = "Álvarez" }]);
+
+        var excepcion = Assert.Throws<InvalidOperationException>(
+            () => _serviciosFutbolista.Agregar(futbolista));
+
+        Assert.Equal("Ya existe un futbolista con ese nombre y apellido.", excepcion.Message);
+        _repoFutbolistaMock.Verify(repo => repo.Agregar(It.IsAny<Futbolista>()), Times.Never);
+    }
+
+    [Fact]
     public void ObtenerTodos_ExistenFutbolistas_DevuelveColeccionCompleta()
     {
         var futbolistas = new List<Futbolista>
