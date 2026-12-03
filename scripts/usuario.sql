@@ -2,11 +2,12 @@
 USE bd5_gran_dt;
 
 -- =====================================================
--- 1. USUARIO COMÚN
+-- 1. USUARIO COMUN
 -- =====================================================
 
 CREATE USER IF NOT EXISTS 'usuarios'@'%'
 IDENTIFIED BY '123456789';
+
 
 -- SELECT
 
@@ -16,7 +17,7 @@ ON bd5_gran_dt.Futbolista TO 'usuarios'@'%';
 GRANT SELECT(tipoFutbolista)
 ON bd5_gran_dt.Tipo_Futbolista TO 'usuarios'@'%';
 
-GRANT SELECT
+GRANT SELECT(nombre, apellido, email, fechaNac)
 ON bd5_gran_dt.Usuario TO 'usuarios'@'%';
 
 GRANT SELECT(nombre)
@@ -46,7 +47,7 @@ ON bd5_gran_dt.Plantilla TO 'usuarios'@'%';
 
 -- INSERT
 
-GRANT INSERT
+GRANT INSERT(nombre, apellido, email, fechaNac, contrasena)
 ON bd5_gran_dt.Usuario TO 'usuarios'@'%';
 
 GRANT INSERT
@@ -105,6 +106,12 @@ ON bd5_gran_dt.Futbolista TO 'admin'@'%';
 GRANT UPDATE(puntuacion, nroFecha)
 ON bd5_gran_dt.Puntuacion TO 'admin'@'%';
 
+GRANT UPDATE(nombre)
+ON bd5_gran_dt.Equipo TO 'admin'@'%';
+
+GRANT UPDATE(tipoFutbolista)
+ON bd5_gran_dt.Tipo_Futbolista TO 'admin'@'%';
+
 
 -- INSERT
 
@@ -122,6 +129,12 @@ ON bd5_gran_dt.Futbolista TO 'admin'@'%';
 
 GRANT INSERT
 ON bd5_gran_dt.Puntuacion TO 'admin'@'%';
+
+GRANT INSERT
+ON bd5_gran_dt.Equipo TO 'admin'@'%';
+
+GRANT INSERT
+ON bd5_gran_dt.Tipo_Futbolista TO 'admin'@'%';
 
 
 
