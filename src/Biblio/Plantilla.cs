@@ -46,3 +46,18 @@ public class PlantillaSalida
     public ushort idUsuario { get; set; }
     public List<PlantillaFutbolistaSalida> detalles { get; set; } = new();
 }
+
+public class PlantillaValidezSalida
+{
+    public uint idPlantilla { get; set; }
+    public decimal presupuestoDisponible { get; set; }
+    public decimal presupuestoConsumido { get; set; }
+    public int cantidadFutbolistas { get; set; }
+    public int cantidadTitulares { get; set; }
+    public int arqueros { get; set; }
+    public int defensores { get; set; }
+    public int mediocampistas { get; set; }
+    public int delanteros { get; set; }
+    public bool esValida { get; set; }
+    public List<string> errores { get; set; } = new();
+}

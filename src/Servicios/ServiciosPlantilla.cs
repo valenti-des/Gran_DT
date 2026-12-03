@@ -24,6 +24,61 @@ public class ServiciosPlantilla
         return _repository.ObtenerPorId(id);
     }
 
+    public PlantillaValidezSalida? ObtenerValidez(uint idPlantilla)
+    {
+        var plantilla = _repository.ObtenerPorId(idPlantilla);
+        if (plantilla is null)
+            return null;
+
+        var titulares = plantilla.detalles.Where(detalle => detalle.futbolistaTitular).ToList();
+        var arqueros = titulares.Count(detalle => detalle.futbolista?.idTipoFutbolista == 1);
+        var defensores = titulares.Count(detalle => detalle.futbolista?.idTipoFutbolista == 2);
+        var mediocampistas = titulares.Count(detalle => detalle.futbolista?.idTipoFutbolista == 3);
+        var delanteros = titulares.Count(detalle => detalle.futbolista?.idTipoFutbolista == 4);
+        var errores = new List<string>();
+
+        ValidarSi(plantilla.presupuesto < 0m,
+            () => new ArgumentOutOfRangeException(
+                nameof(plantilla.presupuesto), "El presupuesto disponible no puede ser negativo."),
+            errores);
+
+        ValidarSi(plantilla.detalles.Count > plantilla.maxFutbolistas,
+            () => new InvalidOperationException(
+                $"La plantilla no puede superar los {plantilla.maxFutbolistas} futbolistas."),
+            errores);
+
+        ValidarSi(arqueros != 1,
+            () => new InvalidOperationException($"La composición requiere 1 arquero; hay {arqueros}."),
+            errores);
+
+        ValidarSi(defensores != 4,
+            () => new InvalidOperationException($"La composición requiere 4 defensores; hay {defensores}."),
+            errores);
+
+        ValidarSi(mediocampistas != 4,
+            () => new InvalidOperationException($"La composición requiere 4 mediocampistas; hay {mediocampistas}."),
+            errores);
+
+        ValidarSi(delanteros != 2,
+            () => new InvalidOperationException($"La composición requiere 2 delanteros; hay {delanteros}."),
+            errores);
+
+        return new PlantillaValidezSalida
+        {
+            idPlantilla = plantilla.idPlantilla,
+            presupuestoDisponible = plantilla.presupuesto,
+            presupuestoConsumido = plantilla.detalles.Sum(detalle => detalle.futbolista?.cotizacion ?? 0m),
+            cantidadFutbolistas = plantilla.detalles.Count,
+            cantidadTitulares = titulares.Count,
+            arqueros = arqueros,
+            defensores = defensores,
+            mediocampistas = mediocampistas,
+            delanteros = delanteros,
+            esValida = errores.Count == 0,
+            errores = errores
+        };
+    }
+
     public decimal? ObtenerPuntajeFecha(uint idPlantilla, byte nroFecha)
     {
         ValidarSi(idPlantilla == 0,
@@ -77,5 +132,11 @@ public class ServiciosPlantilla
         {
             throw crearExcepcion();
         }
+    }
+
+    private static void ValidarSi(bool condicion, Func<Exception> crearExcepcion, List<string> errores)
+    {
+        if (condicion)
+            errores.Add(crearExcepcion().Message);
     }
 }

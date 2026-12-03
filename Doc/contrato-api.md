@@ -383,3 +383,37 @@ La contraseña debe almacenarse como hash; nunca se devuelve en el cuerpo de res
 ### Respuesta adicional
 
 - `404 Not Found`: la plantilla no existe.
+
+## 13. Consultar validez de una plantilla
+
+**GET** `/api/plantillas/{id}/validez`
+
+La respuesta informa el presupuesto restante y consumido, y la composición de
+titulares. La composición válida requiere 1 arquero, 4 defensores,
+4 mediocampistas y 2 delanteros; la plantilla no puede superar los 20
+futbolistas.
+
+### Respuesta: `200 OK`
+
+```json
+{
+  "idPlantilla": 13,
+  "presupuestoDisponible": 50000000.00,
+  "presupuestoConsumido": 40000000.00,
+  "cantidadFutbolistas": 12,
+  "cantidadTitulares": 11,
+  "arqueros": 1,
+  "defensores": 4,
+  "mediocampistas": 4,
+  "delanteros": 2,
+  "esValida": true,
+  "errores": []
+}
+```
+
+Una plantilla existente pero incompleta también devuelve `200 OK`, con
+`esValida: false` y las reglas incumplidas en `errores`.
+
+### Respuesta adicional
+
+- `404 Not Found`: la plantilla no existe.

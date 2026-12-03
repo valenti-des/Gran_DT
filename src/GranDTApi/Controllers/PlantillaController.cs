@@ -96,6 +96,23 @@ public class PlantillaController : ControllerBase
         }
     }
 
+    [HttpGet("~/api/plantillas/{idPlantilla}/validez")]
+    public ActionResult<PlantillaValidezSalida> ObtenerValidez(uint idPlantilla)
+    {
+        try
+        {
+            var validez = _serviciosPlantilla.ObtenerValidez(idPlantilla);
+            if (validez is null)
+                return NotFound(new { error = "La plantilla no existe." });
+
+            return Ok(validez);
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(500, new { error = ex.Message });
+        }
+    }
+
     [HttpGet("~/api/plantillas/{idPlantilla}/puntaje/{fecha}")]
     public ActionResult<decimal> ObtenerPuntajeFecha(uint idPlantilla, byte fecha)
     {

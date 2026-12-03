@@ -106,6 +106,67 @@ public class ServiciosPlantillaTests
     }
 
     [Fact]
+    public void ObtenerValidez_Composicion4x4x2Completa_DevuelvePresupuestoYValida()
+    {
+        var plantilla = new Plantilla
+        {
+            idPlantilla = 13,
+            presupuesto = 50000000m,
+            detalles =
+            [
+                CrearDetalle(1, true, 1000000m),
+                .. Enumerable.Repeat(0, 4).Select(_ => CrearDetalle(2, true, 1000000m)),
+                .. Enumerable.Repeat(0, 4).Select(_ => CrearDetalle(3, true, 1000000m)),
+                .. Enumerable.Repeat(0, 2).Select(_ => CrearDetalle(4, true, 1000000m)),
+                CrearDetalle(4, false, 1000000m)
+            ]
+        };
+        _repoPlantillaMock.Setup(repo => repo.ObtenerPorId(13)).Returns(plantilla);
+
+        var resultado = _serviciosPlantilla.ObtenerValidez(13);
+
+        Assert.NotNull(resultado);
+        Assert.True(resultado.esValida);
+        Assert.Empty(resultado.errores);
+        Assert.Equal(50000000m, resultado.presupuestoDisponible);
+        Assert.Equal(12000000m, resultado.presupuestoConsumido);
+        Assert.Equal(12, resultado.cantidadFutbolistas);
+        Assert.Equal(11, resultado.cantidadTitulares);
+        Assert.Equal(1, resultado.arqueros);
+        Assert.Equal(4, resultado.defensores);
+        Assert.Equal(4, resultado.mediocampistas);
+        Assert.Equal(2, resultado.delanteros);
+    }
+
+    [Fact]
+    public void ObtenerValidez_ComposicionIncompleta_DevuelveErrores()
+    {
+        var plantilla = new Plantilla
+        {
+            idPlantilla = 13,
+            detalles = [CrearDetalle(1, true, 100m)]
+        };
+        _repoPlantillaMock.Setup(repo => repo.ObtenerPorId(13)).Returns(plantilla);
+
+        var resultado = _serviciosPlantilla.ObtenerValidez(13);
+
+        Assert.NotNull(resultado);
+        Assert.False(resultado.esValida);
+        Assert.Equal(3, resultado.errores.Count);
+    }
+
+    private static PlantillaFutbolista CrearDetalle(byte tipo, bool titular, decimal cotizacion) =>
+        new()
+        {
+            futbolistaTitular = titular,
+            futbolista = new Futbolista
+            {
+                idTipoFutbolista = tipo,
+                cotizacion = cotizacion
+            }
+        };
+
+    [Fact]
     public void ObtenerPuntajeFecha_IdYFechaValidos_DevuelvePuntajeDelRepositorio()
     {
         _repoPlantillaMock.Setup(repo => repo.ObtenerPuntajeFecha(7, 3)).Returns(18.5m);
