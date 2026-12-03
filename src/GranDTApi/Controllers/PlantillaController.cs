@@ -113,7 +113,7 @@ public class PlantillaController : ControllerBase
         }
         catch (KeyNotFoundException ex)
         {
-            return BadRequest(new { error = ex.Message });
+            return NotFound(new { error = ex.Message });
         }
         catch (MySqlException ex)
         {
