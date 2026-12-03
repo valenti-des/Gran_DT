@@ -113,7 +113,7 @@ public class UsuarioController : ControllerBase
         }
     }
 
-    [HttpPost("{usuarioId:int}/plantillas")]
+    [HttpPost("~/api/usuarios/{usuarioId:int}/plantillas")]
     public ActionResult<Plantilla> CrearPlantilla(int usuarioId, [FromBody] PlantillaCreacionUsuario plantilla)
     {
         if (usuarioId < 1 || usuarioId > ushort.MaxValue ||

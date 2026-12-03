@@ -176,7 +176,7 @@ Accept: {{contentType}}
 # 7. POST /api/usuarios/{id}/plantillas -> 201, plantilla creada; 400 o 404
 # ------------------------------------------------------------------------------
 ### Crear plantilla para un usuario (esperado: 201 Created)
-POST {{baseUrl}}/api/Usuario/4/plantillas
+POST {{baseUrl}}/api/usuarios/4/plantillas
 Content-Type: {{contentType}}
 
 {
@@ -184,7 +184,7 @@ Content-Type: {{contentType}}
 }
 
 ### [Caso de error - 400 Bad Request] Datos de plantilla inválidos
-POST {{baseUrl}}/api/Usuario/4/plantillas
+POST {{baseUrl}}/api/usuarios/4/plantillas
 Content-Type: {{contentType}}
 
 {
