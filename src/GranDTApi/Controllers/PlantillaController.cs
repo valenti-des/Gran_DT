@@ -117,7 +117,7 @@ public class PlantillaController : ControllerBase
         }
         catch (MySqlException ex)
         {
-            return BadRequest(new { error = ex.Message });
+            return NotFound(new { error = ex.Message });
         }
         catch (Exception ex)
         {
